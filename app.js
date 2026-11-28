@@ -16,7 +16,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);   // Firebase'i başlat
 const db = firebase.firestore();          // veritabanına bağlan
-
+db.enablePersistence().catch(function () {});   // verileri telefonda da sakla (internetsiz çalışsın)
 
 // SEKMELER
 function openTab(isim) {
