@@ -51,6 +51,7 @@ $("#splashGo").addEventListener("click", function () {
 
   setTimeout(function () {
     $("#splash").remove();
+    if (!localStorage.getItem("ad")) karsilamaAc();   // adı bilinmiyorsa sor
   }, 500);
 });
 
@@ -287,12 +288,9 @@ function fidanFormunuAc(lat, lon) {
     '<h3>🌱 Fidan dik</h3>' +
     '<label class="field">Ağaç türü <select id="fTur">' + secenekler + '</select></label>' +
     '<label class="field">Fidanına bir isim ver (isteğe bağlı) <input id="fIsim" maxlength="40" placeholder="ör. Cumhuriyet Çınarı"></label>' +
-    '<label class="field">Senin adın <input id="fKim" required maxlength="30"></label>' +
     '<button class="btn full" type="submit">Diktim! 🌱</button>' +
     '<button class="btn ghost full" type="button" id="fVazgec">Vazgeç</button>';
 
-  // Daha önce adını yazdıysan hatırla
-  $("#fKim").value = localStorage.getItem("ad") || "";
 
   // Seçilen yeri forma not et (kaydederken lazım olacak)
   form.dataset.tur = "tree";
@@ -347,8 +345,7 @@ $("#sheetForm").addEventListener("submit", function (olay) {
   const form = $("#sheetForm");
 
   if (form.dataset.tur === "tree") {
-    const kim = $("#fKim").value.trim();
-    localStorage.setItem("ad", kim);   // adını bir dahaki sefere hatırla
+    const kim = localStorage.getItem("ad");
 
     veri.fidanEkle({
       lat: Number(form.dataset.lat),
@@ -364,8 +361,7 @@ $("#sheetForm").addEventListener("submit", function (olay) {
     fidanlariCiz();
     bildir("🌱 Fidanın ormana eklendi!");
     } else if (form.dataset.tur === "event") {
-    const kim = $("#eKim").value.trim();
-    localStorage.setItem("ad", kim);
+    const kim = localStorage.getItem("ad");
 
     veri.etkinlikEkle({
       baslik: $("#eBaslik").value.trim(),
@@ -381,8 +377,7 @@ $("#sheetForm").addEventListener("submit", function (olay) {
     etkinlikleriGoster();
     bildir("📅 Etkinlik yayında!");
     } else if (form.dataset.tur === "report") {
-    const kim = $("#rKim").value.trim();
-    localStorage.setItem("ad", kim);
+    const kim = localStorage.getItem("ad");
 
     veri.raporEkle({
       baslik: $("#rBaslik").value.trim(),
@@ -397,6 +392,12 @@ $("#sheetForm").addEventListener("submit", function (olay) {
 
     formuKapat();
     bildir("🪓 Bildirimin yayında. Topluluktan destek toplanıyor!");
+    } else if (form.dataset.tur === "karsilama") {
+    const ad = $("#kAd").value.trim();
+    localStorage.setItem("ad",ad);
+    formuKapat();
+    bildir("Merhaba "+ ad +"! 🌱");
+    profiliGoster();
   }
 });
 // Haritadaki "Suladım" butonu
@@ -515,11 +516,9 @@ function etkinlikFormunuAc(lat, lon) {
     '<label class="field">Başlık <input id="eBaslik" required maxlength="60" placeholder="ör. Okul bahçesine 20 fidan"></label>' +
     '<label class="field">Tarih <input id="eTarih" type="date" required value="' + yarin + '"></label>' +
     '<label class="field">Buluşma yeri <input id="eYer" required maxlength="60" placeholder="ör. Park girişi"></label>' +
-    '<label class="field">Senin adın <input id="eKim" required maxlength="30"></label>' +
     '<button class="btn full" type="submit">Etkinliği yayınla 📅</button>' +
     '<button class="btn ghost full" type="button" id="eVazgec">Vazgeç</button>';
 
-  $("#eKim").value = localStorage.getItem("ad") || "";
 
   form.dataset.tur = "event";
   form.dataset.lat = lat;
@@ -619,11 +618,9 @@ function raporFormunuAc(lat, lon) {
     '<p class="muted">Kesilmek üzere, zarar görmüş ya da bakımsız bir ağaç mı var?</p>' +
     '<label class="field">Kısa başlık <input id="rBaslik" required maxlength="60" placeholder="ör. Yaşlı çınar kesilecek"></label>' +
     '<label class="field">Açıklama <textarea id="rAciklama" rows="3" maxlength="300" placeholder="Ne oluyor? Ne yapılabilir?"></textarea></label>' +
-    '<label class="field">Senin adın <input id="rKim" required maxlength="30"></label>' +
     '<button class="btn full red" type="submit">Bildir 🪓</button>' +
     '<button class="btn ghost full" type="button" id="rVazgec">Vazgeç</button>';
 
-  $("#rKim").value = localStorage.getItem("ad") || "";
 
   form.dataset.tur = "report";
   form.dataset.lat = lat;
@@ -870,4 +867,15 @@ function etkinligeGit(sira) {
   formuKapat();                                  
   openTab("map");                             
   harita.setView([etkinlik.lat, etkinlik.lon], 17);   
+}
+// KARŞILAMA EKRANI (ilk açılışta adı sor)
+function karsilamaAc() {
+  const form = $("#sheetForm");
+  form.innerHTML =
+    '<h3>👋 Hoş geldin!</h3>' +
+    '<p class="muted">Diktiğin fidanlar, katıldığın etkinlikler ve kazandığın rozetler bu adla görünecek.</p>' +
+    '<label class="field">Adın <input id="kAd" required maxlength="30" placeholder="ör. Özlem"></label>' +
+    '<button class="btn full" type="submit">Başlayalım 🌱</button>';
+  form.dataset.tur = "karsilama";
+  $("#sheet").classList.remove("hidden");
 }
