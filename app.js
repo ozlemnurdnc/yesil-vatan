@@ -329,7 +329,8 @@ function fidanFormunuAc(lat, lon) {
 // Formu kapat
 function formuKapat() {
   $("#sheet").classList.add("hidden");
-  $("#sheet").classList.remove("tam-sayfa");
+  $("#sheet").classList.remove("tam-sayfa");   // giriş ekranı tam sayfa olmasın
+  $("#sheet").classList.remove("orta");        // onay penceresi ortada olmasın
 }
 
 // BUTONLARI BAĞLA
@@ -1011,4 +1012,85 @@ auth.onAuthStateChanged(function (kullanici) {
     if ($("#sheet").classList.contains("tam-sayfa")) formuKapat();   // giriş ekranı açıksa kapat
   }
   profiliGoster();
+  hesapKartiniGoster();
 });
+// HESAP KARTI ("Ben" sekmesinin en altı)
+function hesapKartiniGoster() {
+  const kullanici = auth.currentUser;
+  if (!kullanici) {                          // giriş yapılmamışsa kartı gizle
+    $("#hesapKarti").classList.add("hidden");
+    return;
+  }
+  $("#hesapKarti").classList.remove("hidden");
+
+  if (kullanici.isAnonymous) {
+    // Misafirin e-postası ve şifresi yok: sadece çıkış yapabilir
+    $("#hesapBilgi").textContent = "Misafir olarak giriş yaptın.";
+    $("#sifreBtn").classList.add("hidden");
+    $("#silBtn").classList.add("hidden");
+  } else {
+    $("#hesapBilgi").textContent = "📧 " + kullanici.email;
+    $("#sifreBtn").classList.remove("hidden");
+    $("#silBtn").classList.remove("hidden");
+  }
+}
+// "Çıkış yap" butonu
+$("#cikisBtn").addEventListener("click", function () {
+  auth.signOut().then(function () {
+    localStorage.removeItem("ad");
+    location.reload(); 
+  });
+});
+// "Şifremi değiştir": e-postaya şifre yenileme bağlantısı gönder
+$("#sifreBtn").addEventListener("click", function () {
+  auth.languageCode = "tr";
+  auth.sendPasswordResetEmail(auth.currentUser.email)
+    .then(function () { bildir("📧 Şifre değiştirme bağlantısı e-postana gönderildi."); })
+    .catch(function (hata) { bildir(hataMesaji(hata)); });
+});
+
+// "Hesabımı sil": önce uygulama içinde sor
+$("#silBtn").addEventListener("click", function () {
+  onayIste(
+    "🗑️ Hesabını sil",
+    "Hesabın kalıcı olarak silinecek ve bu işlem geri alınamaz. Diktiğin fidanlar ve açtığın etkinlikler topluluğun bir parçası olduğu için haritada kalacak.",
+    "Evet, hesabımı sil",
+    hesabiSil
+  );
+});
+
+// Hesabı gerçekten silen fonksiyon (onaylanınca çalışır)
+function hesabiSil() {
+  auth.currentUser.delete()
+    .then(function () {
+      localStorage.removeItem("ad");
+      bildir("Hesabın silindi. Katkıların için teşekkürler! 🌱");
+      setTimeout(function () { location.reload(); }, 1500);   // mesaj okunsun diye biraz bekle
+    })
+    .catch(function (hata) {
+      if (hata.code === "auth/requires-recent-login") {
+        bildir("Güvenlik için önce çıkış yapıp tekrar giriş yapmalısın.");
+      } else {
+        bildir(hataMesaji(hata));
+      }
+    });
+}
+// UYGULAMA İÇİ ONAY PENCERESİ ("Emin misin?")
+// baslik ve mesaj: pencerede yazacaklar
+// butonYazisi: kırmızı butonun yazısı
+// evetse: kullanıcı onaylarsa çalışacak fonksiyon
+function onayIste(baslik, mesaj, butonYazisi, evetse) {
+  const form = $("#sheetForm");
+  form.innerHTML =
+    '<h3>' + baslik + '</h3>' +
+    '<p class="muted">' + mesaj + '</p>' +
+    '<button type="button" class="btn red full" id="onayEvet">' + butonYazisi + '</button>' +
+    '<button type="button" class="btn ghost full" onclick="formuKapat()">Vazgeç</button>';
+  form.dataset.tur = "onay";
+  $("#onayEvet").addEventListener("click", function () {
+    formuKapat();
+    evetse();   // onaylandı: istenen işi yap
+  });
+  $("#sheet").classList.add("orta");   // onay penceresi ortada açılsın
+  $("#sheet").classList.remove("hidden");
+}

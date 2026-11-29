@@ -768,3 +768,9 @@ html.gece .giris-sekmeler button.secili, html.gece .link-btn { color: #86efac; }
 .giris-agac { font-size: 52px; line-height: 1; }
 .giris-baslik h3 { margin: 6px 0 2px; font-size: 22px; }
 .giris-baslik p { margin: 0; }
+/* Hesap kartı */
+#hesapKarti .btn.full { margin-top: 8px; }
+#hesapBilgi { margin-bottom: 4px; word-break: break-all; }
+/* Onay penceresi: ekranın ortasında küçük kutu */
+.sheet.orta { align-items: center; padding: 20px; }
+.sheet.orta .sheet-body { border-radius: 20px; max-width: 360px; text-align: center; }
