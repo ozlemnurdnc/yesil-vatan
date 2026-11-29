@@ -6,11 +6,20 @@ service cloud.firestore {
     match /fidanlar/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasAll(['lat', 'lon', 'tur', 'kim', 'dikildi', 'sonSulama'])
+                    && request.resource.data.lat is number
+                    && request.resource.data.lon is number
+                    && request.resource.data.dikildi is number
+                    && request.resource.data.sonSulama is number
                     && request.resource.data.tur is string
+                    && request.resource.data.tur.size() <= 20
                     && request.resource.data.kim is string
                     && request.resource.data.kim.size() > 0
-                    && request.resource.data.kim.size() <= 30;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sonSulama']);
+                    && request.resource.data.kim.size() <= 30
+                    && (!('isim' in request.resource.data) || request.resource.data.isim.size() <= 40);
+      // Sadece sulama zamanı değişebilir ve gelecekte bir tarih olamaz
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sonSulama'])
+                    && request.resource.data.sonSulama is number
+                    && request.resource.data.sonSulama <= request.time.toMillis() + 60000;
       allow delete: if false;
     }
 
@@ -20,19 +29,35 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasAll(['baslik', 'tarih', 'yer', 'lat', 'lon', 'kim', 'katilanlar'])
                     && request.resource.data.baslik is string
                     && request.resource.data.baslik.size() > 0
-                    && request.resource.data.baslik.size() <= 60;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['katilanlar']);
+                    && request.resource.data.baslik.size() <= 60
+                    && request.resource.data.yer is string
+                    && request.resource.data.yer.size() <= 60
+                    && request.resource.data.kim is string
+                    && request.resource.data.kim.size() <= 30
+                    && request.resource.data.tarih is number
+                    && request.resource.data.katilanlar is list;
+      // Katılımcı listesi sadece büyüyebilir (kimse çıkarılamaz)
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['katilanlar'])
+                    && request.resource.data.katilanlar.hasAll(resource.data.katilanlar);
       allow delete: if false;
     }
-        // AĞAÇ KORUMA BİLDİRİMLERİ
+
+    // AĞAÇ KORUMA BİLDİRİMLERİ
     match /raporlar/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasAll(['baslik', 'aciklama', 'kim', 'lat', 'lon', 'tarih', 'destekler', 'durum'])
                     && request.resource.data.baslik is string
                     && request.resource.data.baslik.size() > 0
                     && request.resource.data.baslik.size() <= 60
+                    && request.resource.data.aciklama is string
+                    && request.resource.data.aciklama.size() <= 300
+                    && request.resource.data.kim is string
+                    && request.resource.data.kim.size() <= 30
                     && request.resource.data.durum == 'acik';
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['destekler', 'durum']);
+      // Destekçiler sadece eklenebilir; durum sadece "acik" -> "korundu" yönünde değişebilir
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['destekler', 'durum'])
+                    && request.resource.data.destekler.hasAll(resource.data.destekler)
+                    && (request.resource.data.durum == resource.data.durum || request.resource.data.durum == 'korundu');
       allow delete: if false;
     }
 
