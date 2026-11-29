@@ -499,6 +499,14 @@ $("[data-go]").addEventListener("click", function () {
   }, 200);
 });
 
+// Ana sayfadaki "Tüm hikâyeler →" butonu: Ben sekmesindeki hikâyelere götür
+$("[data-tab-link]").addEventListener("click", function () {
+  openTab("profile");
+  setTimeout(function () {
+    $("#stories").scrollIntoView({ behavior: "smooth" });
+  }, 200);
+});
+
 // Sayfa açılınca sayıları bir kere hesapla
 anaSayfayiGuncelle();
 
