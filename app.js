@@ -422,7 +422,8 @@ $("#sheetForm").addEventListener("submit", function (olay) {
 // Haritadaki "Suladım" butonu
 function sula(sira) {
   veri.fidanSula(sira);
-  localStorage.setItem("sulamaSayisi", Number(localStorage.getItem("sulamaSayisi") || 0) + 1);
+  const etiket = "sulamaSayisi_" + localStorage.getItem("ad");   // her kişinin sayısı ayrı
+  localStorage.setItem(etiket, Number(localStorage.getItem(etiket) || 0) + 1);
  fidanlariCiz();
  bildir("💧 Teşekkürler, fidan sulandı!");
 }
@@ -739,7 +740,7 @@ function sayaclariHesapla() {
     if (r.kim === ad) s.koruma++;
     else if (r.destekler.includes(ad)) s.destek++;
   });
-  s.sulama = Number(localStorage.getItem("sulamaSayisi") || 0);   // sulamalar bu telefonda sayılıyor
+    s.sulama = Number(localStorage.getItem("sulamaSayisi_" + ad) || 0);   // bu kişinin bu telefondaki sulamaları
 
   s.puan = s.dikim * 10 + s.koruma * 8 + s.etkinlik * 5 + s.sulama * 2 + s.destek * 1;
   return s;
@@ -826,6 +827,11 @@ function profiliGoster() {
 // İsim kutusuna yeni bir ad yazılınca
 $("#pName").addEventListener("change", function () {
   const yeniAd = $("#pName").value.trim();
+    if (yeniAd === "") {
+    bildir("Adın boş olamaz"); 
+    $("#pName").value =localStorage.getItem("ad");
+    return;   // fonksiyondan çık, aşağıdaki kayıt kodları çalışmasın
+  }
   localStorage.setItem("ad", yeniAd);
   bildir("Merhaba " + yeniAd + " 🌱");
   profiliGoster();
