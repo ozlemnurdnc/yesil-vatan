@@ -17,7 +17,8 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);   // Firebase'i başlat
 const db = firebase.firestore();          // veritabanına bağlan
-db.enablePersistence().catch(function () {});   // internetsiz çalışma (not: yeni Firebase sürümünde "FirestoreSettings.cache" ile değiştirilecek)
+const auth = firebase.auth();             // giriş sistemine bağlan
+db.enablePersistence().catch(function () { });   // internetsiz çalışma (not: yeni Firebase sürümünde "FirestoreSettings.cache" ile değiştirilecek)
 
 // SEKMELER
 function openTab(isim) {
@@ -48,11 +49,11 @@ document.querySelectorAll(".tabbar button").forEach(function (buton) {
 
 // AÇILIŞ EKRANI
 $("#splashGo").addEventListener("click", function () {
+  if (!auth.currentUser) girisAc("giris");   // giriş yapılmamışsa giriş ekranını arkada hazırla
   $("#splash").classList.add("fade");
 
   setTimeout(function () {
     $("#splash").remove();
-    if (!localStorage.getItem("ad")) karsilamaAc();   // adı bilinmiyorsa sor
   }, 500);
 });
 
@@ -319,6 +320,7 @@ function fidanFormunuAc(lat, lon) {
 
   // Vazgeç butonu formu kapatsın
   $("#fVazgec").addEventListener("click", formuKapat);
+  
 
   // Formu göster
   $("#sheet").classList.remove("hidden");
@@ -327,6 +329,7 @@ function fidanFormunuAc(lat, lon) {
 // Formu kapat
 function formuKapat() {
   $("#sheet").classList.add("hidden");
+  $("#sheet").classList.remove("tam-sayfa");
 }
 
 // BUTONLARI BAĞLA
@@ -413,12 +416,36 @@ $("#sheetForm").addEventListener("submit", function (olay) {
 
     formuKapat();
     bildir("🪓 Bildirimin yayında. Topluluktan destek toplanıyor!");
-  } else if (form.dataset.tur === "karsilama") {
-    const ad = $("#kAd").value.trim();
-    localStorage.setItem("ad", ad);
-    formuKapat();
-    bildir("Merhaba " + ad + "! 🌱");
-    profiliGoster();
+    } else if (form.dataset.tur === "giris-giris") {
+    // E-posta ve şifreyle giriş
+    auth.signInWithEmailAndPassword($("#gEposta").value.trim(), $("#gSifre").value)
+      .then(function (sonuc) { girisTamam(sonuc.user.displayName || "Gönüllü"); })
+      .catch(function (hata) { $("#gHata").textContent = hataMesaji(hata); });
+
+  } else if (form.dataset.tur === "giris-kayit") {
+    // Yeni hesap oluştur, sonra adını hesaba kaydet
+    const ad = $("#gAd").value.trim();
+    auth.createUserWithEmailAndPassword($("#gEposta").value.trim(), $("#gSifre").value)
+      .then(function (sonuc) { return sonuc.user.updateProfile({ displayName: ad }); })
+      .then(function () { girisTamam(ad); })
+      .catch(function (hata) { $("#gHata").textContent = hataMesaji(hata); });
+
+  } else if (form.dataset.tur === "giris-misafir") {
+    const ad = $("#gAd").value.trim();
+    auth.signInAnonymously()
+      .then(function (sonuc) { return sonuc.user.updateProfile({ displayName: ad }); })
+      .then(function () { girisTamam(ad); })
+      .catch(function (hata) { $("#gHata").textContent = hataMesaji(hata); });
+
+  } else if (form.dataset.tur === "giris-sifre") {
+    // Şifre sıfırlama e-postası gönder (Türkçe)
+    auth.languageCode = "tr";
+    auth.sendPasswordResetEmail($("#gEposta").value.trim())
+      .then(function () {
+        bildir("📧 Şifre yenileme bağlantısı gönderildi, e-postanı kontrol et.");
+        girisAc("giris");
+      })
+      .catch(function (hata) { $("#gHata").textContent = hataMesaji(hata); });
   }
 });
 // Haritadaki "Suladım" butonu
@@ -903,14 +930,85 @@ function etkinligeGit(sira) {
   openTab("map");
   harita.setView([etkinlik.lat, etkinlik.lon], 17);
 }
-// KARŞILAMA EKRANI (ilk açılışta adı sor)
-function karsilamaAc() {
+
+// GİRİŞ EKRANI
+// mod: "giris", "kayit", "misafir" ya da "sifre"
+function girisAc(mod) {
   const form = $("#sheetForm");
+  let alanlar = "";
+  let buton = "";
+
+  if (mod === "giris") {
+    alanlar = '<label class="field">E-posta <input id="gEposta" type="email" required autocomplete="email"></label>' +
+      '<label class="field">Şifre <input id="gSifre" type="password" required autocomplete="current-password"></label>';
+    buton = "Giriş yap";
+  } else if (mod === "kayit") {
+    alanlar = '<label class="field">Adın <input id="gAd" required maxlength="30" placeholder="ör. Özlem"></label>' +
+      '<label class="field">E-posta <input id="gEposta" type="email" required autocomplete="email"></label>' +
+      '<label class="field">Şifre (en az 6 karakter) <input id="gSifre" type="password" required minlength="6" autocomplete="new-password"></label>';
+    buton = "Kayıt ol";
+  } else if (mod === "misafir") {
+    alanlar = '<p class="muted">Üye olmadan deneyebilirsin; sadece adını yazman yeterli.</p>' +
+      '<label class="field">Adın <input id="gAd" required maxlength="30" placeholder="ör. Özlem"></label>';
+    buton = "Devam et";
+  } else if (mod === "sifre") {
+    alanlar = '<p class="muted">E-posta adresini yaz, şifreni yenilemen için bir bağlantı gönderelim.</p>' +
+      '<label class="field">E-posta <input id="gEposta" type="email" required autocomplete="email"></label>';
+    buton = "Bağlantı gönder";
+  }
+
   form.innerHTML =
-    '<h3>👋 Hoş geldin!</h3>' +
-    '<p class="muted">Diktiğin fidanlar, katıldığın etkinlikler ve kazandığın rozetler bu adla görünecek.</p>' +
-    '<label class="field">Adın <input id="kAd" required maxlength="30" placeholder="ör. Özlem"></label>' +
-    '<button class="btn full" type="submit">Başlayalım 🌱</button>';
-  form.dataset.tur = "karsilama";
+    '<div class="giris-baslik">' +
+    '<div class="giris-agac">🌳</div>' +
+    '<h3>Yeşil Vatan</h3>' +
+    '<p class="muted">Birlikte fidan dik, büyüt, koru.</p>' +
+    '</div>' +
+    '<div class="giris-sekmeler">' +
+    '<button type="button" class="' + (mod === "giris" ? "secili" : "") + '" onclick="girisAc(\'giris\')">Giriş yap</button>' +
+    '<button type="button" class="' + (mod === "kayit" ? "secili" : "") + '" onclick="girisAc(\'kayit\')">Kayıt ol</button>' +
+    '</div>' +
+    alanlar +
+    '<div class="hata" id="gHata"></div>' +
+    '<button class="btn full" type="submit">' + buton + '</button>' +
+    (mod === "giris" ? '<button type="button" class="link-btn" onclick="girisAc(\'sifre\')">Şifremi unuttum</button>' : '') +
+    (mod === "giris" || mod === "kayit"
+      ? '<div class="ayrac">ya da</div><button type="button" class="btn ghost full" onclick="girisAc(\'misafir\')">👤 Üye olmadan devam et</button>'
+      : '<button type="button" class="link-btn" onclick="girisAc(\'giris\')">← Girişe dön</button>');
+
+  form.dataset.tur = "giris-" + mod;
+  $("#sheet").classList.add("tam-sayfa");   // giriş ekranı bütün sayfayı kaplasın
   $("#sheet").classList.remove("hidden");
 }
+// Firebase'in İngilizce hata kodlarını Türkçe mesajlara çevir
+function hataMesaji(hata) {
+  const mesajlar = {
+    "auth/invalid-email": "E-posta adresi geçersiz.",
+    "auth/missing-password": "Şifreni yazmayı unuttun.",
+    "auth/weak-password": "Şifre en az 6 karakter olmalı.",
+    "auth/email-already-in-use": "Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.",
+    "auth/invalid-credential": "E-posta ya da şifre yanlış.",
+    "auth/wrong-password": "E-posta ya da şifre yanlış.",
+    "auth/user-not-found": "Bu e-postayla kayıtlı bir hesap yok.",
+    "auth/too-many-requests": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+    "auth/network-request-failed": "İnternet bağlantısı yok gibi görünüyor.",
+  };
+  return mesajlar[hata.code] || "Bir sorun oldu: " + hata.message;
+}
+
+// Giriş başarılı olunca: adı kaydet, pencereyi kapat, ekranları güncelle
+function girisTamam(ad) {
+  localStorage.setItem("ad", ad);
+  formuKapat();
+  bildir("Merhaba " + ad + "! 🌱");
+  profiliGoster();
+  etkinlikleriGoster();
+  raporlariGoster();
+}
+// Giriş durumu değişince (giriş yapınca, çıkış yapınca, uygulama açılınca)
+auth.onAuthStateChanged(function (kullanici) {
+  if (kullanici && kullanici.displayName) {
+    localStorage.setItem("ad", kullanici.displayName);   // adı hesaptan al
+    if ($("#sheet").classList.contains("tam-sayfa")) formuKapat();   // giriş ekranı açıksa kapat
+  }
+  profiliGoster();
+});

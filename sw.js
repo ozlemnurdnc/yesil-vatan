@@ -1,7 +1,7 @@
 // Yeşil Vatan - Service Worker
 // Uygulama dosyalarını ve kütüphaneleri telefonda saklar; internet yokken de uygulama açılır.
 
-const ONBELLEK = "yesil-vatan-v3";
+const ONBELLEK = "yesil-vatan-v4";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const DOSYALAR = [
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
 ];
 
 // Kurulumda dosyaları kaydet

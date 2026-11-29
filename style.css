@@ -43,7 +43,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 5000;
-  background: linear-gradient(170deg, #14532d, #166534 55%, #15803d);
+  background: url("icons/fidan-desen.svg"), linear-gradient(170deg, #14532d, #166534 55%, #15803d);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -745,3 +745,26 @@ html.gece .tabbar button.active {
 .item .body[onclick] {
   cursor: pointer;
 }
+/* Giriş ekranı */
+.giris-sekmeler { display: flex; gap: 6px; margin-bottom: 14px; background: var(--green-light); padding: 4px; border-radius: 12px; }
+.giris-sekmeler button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 9px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.giris-sekmeler button.secili { background: var(--card); color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.link-btn { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--green); font-weight: 600; cursor: pointer; font-size: 14px; }
+.hata { color: var(--red); font-size: 13px; min-height: 18px; margin: 2px 0 4px; }
+.ayrac { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 4px; }
+html.gece .giris-sekmeler button.secili, html.gece .link-btn { color: #86efac; }
+/* Giriş ekranı: tam sayfa (yeşil arka plan + soluk fidan deseni) */
+.sheet.tam-sayfa {
+  background: url("icons/fidan-desen.svg"), linear-gradient(170deg, #14532d, #166534 55%, #15803d);
+  align-items: center; padding: 20px; z-index: 4000;
+}
+/* Ortadaki kart: beyaz (gece modunda koyu) kalsın */
+.sheet.tam-sayfa .sheet-body {
+  background: var(--card);
+  border-radius: 22px; max-width: 420px; max-height: 92vh;
+  padding: 24px 20px; box-shadow: 0 12px 32px rgba(0,0,0,.3);
+}
+.giris-baslik { text-align: center; margin-bottom: 16px; }
+.giris-agac { font-size: 52px; line-height: 1; }
+.giris-baslik h3 { margin: 6px 0 2px; font-size: 22px; }
+.giris-baslik p { margin: 0; }
