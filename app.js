@@ -18,6 +18,11 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);   // Firebase'i başlat
 const db = firebase.firestore();          // veritabanına bağlan
 const auth = firebase.auth();             // giriş sistemine bağlan
+
+// Giriş yapan kişinin benzersiz kimliği (UID). Aynı adlı iki kişiyi bile birbirinden ayırır.
+function benimUid() {
+  return auth.currentUser ? auth.currentUser.uid : null;
+}
 db.enablePersistence().catch(function () { });   // internetsiz çalışma (not: yeni Firebase sürümünde "FirestoreSettings.cache" ile değiştirilecek)
 
 // SEKMELER
@@ -167,6 +172,17 @@ const veri = {
     const id = this.raporlar[sira].id;
     db.collection("raporlar").doc(id).update({ durum: "korundu" });
   },
+
+  // Silme: sadece oluşturan kişi silebilir (bunu Firebase kuralları da kontrol edecek)
+  fidanSil: function (sira) {
+    db.collection("fidanlar").doc(this.fidanlar[sira].id).delete();
+  },
+  etkinlikSil: function (sira) {
+    db.collection("etkinlikler").doc(this.etkinlikler[sira].id).delete();
+  },
+  raporSil: function (sira) {
+    db.collection("raporlar").doc(this.raporlar[sira].id).delete();
+  },
 };
 
 // Firebase'de fidanlar değişince (biri fidan dikince ya da sulayınca) otomatik güncelle
@@ -244,7 +260,8 @@ function fidanlariCiz() {
       .bindPopup("<b>" + (fidan.isim || fidan.tur) + "</b><br>" +
         fidan.tur + " · " + fidan.kim + " dikti<br>" +
         "Son sulama: " + kacGunOldu(fidan.sonSulama) + " gün önce<br>" +
-        '<button class="btn small" onclick="sula(' + sira + ')">💧 Suladım</button>');
+        '<button class="btn small" onclick="sula(' + sira + ')">💧 Suladım</button>' +
+        (fidan.uid === benimUid() ? ' <button class="btn small red" onclick="fidaniSil(' + sira + ')">🗑️ Sil</button>' : ''));
   });
   if (filtre === "hepsi" || filtre === "etkinlik") etkinlikleriCiz();
   if (filtre === "hepsi" || filtre === "tehlike") raporlariCiz();
@@ -320,7 +337,7 @@ function fidanFormunuAc(lat, lon) {
 
   // Vazgeç butonu formu kapatsın
   $("#fVazgec").addEventListener("click", formuKapat);
-  
+
 
   // Formu göster
   $("#sheet").classList.remove("hidden");
@@ -378,6 +395,7 @@ $("#sheetForm").addEventListener("submit", function (olay) {
       tur: $("#fTur").value,
       isim: $("#fIsim").value.trim(),
       kim: kim,
+      uid: benimUid(),
       dikildi: Date.now(),
       sonSulama: Date.now(),
     });
@@ -395,7 +413,8 @@ $("#sheetForm").addEventListener("submit", function (olay) {
       lat: Number(form.dataset.lat),
       lon: Number(form.dataset.lon),
       kim: kim,
-      katilanlar: [kim],
+      uid: benimUid(),
+      katilanlar: [benimUid()],
     });
 
     formuKapat();
@@ -408,16 +427,17 @@ $("#sheetForm").addEventListener("submit", function (olay) {
       baslik: $("#rBaslik").value.trim(),
       aciklama: $("#rAciklama").value.trim(),
       kim: kim,
+      uid: benimUid(),
       lat: Number(form.dataset.lat),
       lon: Number(form.dataset.lon),
       tarih: Date.now(),
-      destekler: [kim],
+      destekler: [benimUid()],
       durum: "acik",
     });
 
     formuKapat();
     bildir("🪓 Bildirimin yayında. Topluluktan destek toplanıyor!");
-    } else if (form.dataset.tur === "giris-giris") {
+  } else if (form.dataset.tur === "giris-giris") {
     // E-posta ve şifreyle giriş
     auth.signInWithEmailAndPassword($("#gEposta").value.trim(), $("#gSifre").value)
       .then(function (sonuc) { girisTamam(sonuc.user.displayName || "Gönüllü"); })
@@ -452,7 +472,7 @@ $("#sheetForm").addEventListener("submit", function (olay) {
 // Haritadaki "Suladım" butonu
 function sula(sira) {
   veri.fidanSula(sira);
-  const etiket = "sulamaSayisi_" + localStorage.getItem("ad");   // her kişinin sayısı ayrı
+  const etiket = "sulamaSayisi_" + benimUid();   // her kişinin sayısı ayrı
   localStorage.setItem(etiket, Number(localStorage.getItem(etiket) || 0) + 1);
   fidanlariCiz();
   bildir("💧 Teşekkürler, fidan sulandı!");
@@ -595,7 +615,7 @@ function tarihYaz(zaman) {
 // Bir etkinlik için liste satırı oluşturur
 function etkinlikSatiri(etkinlik, sira) {
   const ad = localStorage.getItem("ad");
-  const katiliyor = etkinlik.katilanlar.includes(ad);
+  const katiliyor = etkinlik.katilanlar.includes(benimUid());
 
   return '<div class="item">' +
     '<div class="thumb">📅</div>' +
@@ -646,8 +666,7 @@ function etkinlikleriGoster() {
 // Sayfa açılınca etkinlikleri göster
 etkinlikleriGoster();
 function katil(sira) {
-  const ad = localStorage.getItem("ad") || "Misafir";
-  veri.etkinligeKatil(sira, ad);
+  veri.etkinligeKatil(sira, benimUid());
   etkinlikleriGoster();
   bildir("🤝 Etkinliğe katıldın!");
 }
@@ -664,7 +683,7 @@ function etkinlikleriCiz() {
       .bindPopup("<b>📅 " + etkinlik.baslik + "</b><br>" +
         tarihYaz(etkinlik.tarih) + "<br>" +
         etkinlik.yer + " · " + etkinlik.katilanlar.length + " kişi katılıyor<br>" +
-        '<button class="btn small" onclick="katil(' + sira + ')">Katıl</button>');
+        '<button class="btn small" onclick="harita.closePopup(); etkinlikDetay(' + sira + ')">Detaylar</button>');
   });
 }
 // AĞAÇ KORUMA BİLDİRİM FORMU
@@ -702,7 +721,7 @@ function raporlariGoster() {
   liste.forEach(function (x) {
     const r = x.rapor;
     const korundu = r.durum === "korundu";
-    const destekliyor = r.destekler.includes(ad);
+    const destekliyor = r.destekler.includes(benimUid());
 
     let butonlar = "";
     if (!korundu) {
@@ -734,8 +753,7 @@ function korunduIsaretle(sira) {
   bildir("🏠 Harika! Bu ağaç korundu.");
 }
 function destekle(sira) {
-  const ad = localStorage.getItem("ad") || "Misafir";
-  veri.raporaDestekVer(sira, ad);
+  veri.raporaDestekVer(sira, benimUid());
   bildir("✊ Desteğin eklendi!");
 }
 // BİLDİRİMLERİ HARİTAYA ÇİZ
@@ -756,21 +774,21 @@ function raporlariCiz() {
 
 
 
-// Kullanıcının yaptıklarını gerçek verilerden say
+// Kullanıcının yaptıklarını gerçek verilerden say (adına göre değil, kimliğine göre)
 function sayaclariHesapla() {
-  const ad = localStorage.getItem("ad");
+  const uid = benimUid();
   const s = { dikim: 0, sulama: 0, etkinlik: 0, koruma: 0, destek: 0, acilan: 0 };
 
-  veri.fidanlar.forEach(function (f) { if (f.kim === ad) s.dikim++; });
+  veri.fidanlar.forEach(function (f) { if (f.uid === uid) s.dikim++; });
   veri.etkinlikler.forEach(function (e) {
-    if (e.katilanlar.includes(ad)) s.etkinlik++;   // katıldığı etkinlikler
-    if (e.kim === ad) s.acilan++;                  // kendi açtığı etkinlikler
+    if (e.katilanlar.includes(uid)) s.etkinlik++;   // katıldığı etkinlikler
+    if (e.uid === uid) s.acilan++;                  // kendi açtığı etkinlikler
   });
   veri.raporlar.forEach(function (r) {
-    if (r.kim === ad) s.koruma++;
-    else if (r.destekler.includes(ad)) s.destek++;
+    if (r.uid === uid) s.koruma++;
+    else if (r.destekler.includes(uid)) s.destek++;
   });
-  s.sulama = Number(localStorage.getItem("sulamaSayisi_" + ad) || 0);   // bu kişinin bu telefondaki sulamaları
+  s.sulama = Number(localStorage.getItem("sulamaSayisi_" + uid) || 0);   // bu kişinin bu telefondaki sulamaları
 
   s.puan = s.dikim * 10 + s.koruma * 8 + s.etkinlik * 5 + s.sulama * 2 + s.destek * 1;
   return s;
@@ -900,7 +918,7 @@ $("#temaBtn").addEventListener("click", function () {
 function etkinlikDetay(sira) {
   const e = veri.etkinlikler[sira];
   const ad = localStorage.getItem("ad");
-  const katiliyor = e.katilanlar.includes(ad);
+  const katiliyor = e.katilanlar.includes(benimUid());
   acikEtkinlikId = e.id;
 
   // WhatsApp'ta gönderilecek hazır mesaj
@@ -919,6 +937,7 @@ function etkinlikDetay(sira) {
       : '<button type="button" class="btn full" onclick="katil(' + sira + ')">Katıl</button>') +
     '<button type="button" class="btn ghost full" onclick="etkinligeGit(' + sira + ')">📍 Haritada göster</button>' +
     '<a class="btn full wa" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(mesaj) + '">💬 Arkadaşlarını çağır</a>' +
+    (e.uid === benimUid() ? '<button type="button" class="btn red full" onclick="etkinligiSil(' + sira + ')">🗑️ Etkinliği iptal et</button>' : '') +
     '<button type="button" class="btn ghost full" onclick="formuKapat()">Kapat</button>';
 
   form.dataset.tur = "detay";
@@ -1038,7 +1057,7 @@ function hesapKartiniGoster() {
 $("#cikisBtn").addEventListener("click", function () {
   auth.signOut().then(function () {
     localStorage.removeItem("ad");
-    location.reload(); 
+    location.reload();
   });
 });
 // "Şifremi değiştir": e-postaya şifre yenileme bağlantısı gönder
@@ -1093,4 +1112,28 @@ function onayIste(baslik, mesaj, butonYazisi, evetse) {
   });
   $("#sheet").classList.add("orta");   // onay penceresi ortada açılsın
   $("#sheet").classList.remove("hidden");
+}
+// Fidanı sil: önce uygulama içinde "Emin misin?" diye sor
+function fidaniSil(sira) {
+  harita.closePopup();   // haritadaki küçük pencereyi kapat
+  onayIste(
+    "🗑️ Fidanı sil",
+    "Bu fidan haritadan kalıcı olarak silinecek.",
+    "Evet, sil",
+    function () {
+      veri.fidanSil(sira);
+      bildir("Fidan silindi.");
+    }
+  );
+}
+function etkinligiSil(sira) {
+  onayIste(
+    "🗑️ Etkinliği iptal et",
+    "Bu etkinlik iptal edilecek ve listeden kaldırılacak.",
+    "Evet, iptal et",
+    function () {
+      veri.etkinlikSil(sira);
+      bildir("Etkinlik iptal edildi.");
+    }
+  );
 }
