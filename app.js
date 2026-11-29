@@ -1,5 +1,6 @@
-// Yeşil Vatan - uygulamanın beyni
-// Sekmeler, açılış ekranı, harita, fidanlar ve etkinlikler burada.
+// Yeşil Vatan - topluluk ağaçlandırma uygulaması
+// Harita, fidan dikme ve sulama, etkinlikler, ağaç koruma, puanlar ve rozetler.
+// Veriler Firebase Firestore'da ortak ve gerçek zamanlı tutulur.
 
 // Kısayol: $("#id") ile bir elemanı seç
 const $ = (s) => document.querySelector(s);
@@ -16,7 +17,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);   // Firebase'i başlat
 const db = firebase.firestore();          // veritabanına bağlan
-db.enablePersistence().catch(function () {});   // verileri telefonda da sakla (internetsiz çalışsın)
+db.enablePersistence().catch(function () {});   // internetsiz çalışma (not: yeni Firebase sürümünde "FirestoreSettings.cache" ile değiştirilecek)
 
 // SEKMELER
 function openTab(isim) {
@@ -85,7 +86,7 @@ function haritayiHazirla() {
 
 // "Konumum" butonu: haritayı kullanıcının bulunduğu yere götür
 $("#btnMe").addEventListener("click", function () {
-if (harita === null) haritayiHazirla();   // harita yoksa önce oluştur
+  if (harita === null) haritayiHazirla();   // harita yoksa önce oluştur
   navigator.geolocation.getCurrentPosition(
     function (konum) {
       const lat = konum.coords.latitude;
@@ -146,7 +147,7 @@ const veri = {
       katilanlar: firebase.firestore.FieldValue.arrayUnion(kisi),
     });
   },
-  
+
   // Yeni ağaç koruma bildirimi ekle
   raporEkle: function (rapor) {
     db.collection("raporlar").add(rapor);
@@ -197,21 +198,21 @@ const SUSUZ_GUN = 7;               // 7 gün sulanmazsa "su bekliyor" sayılır
 
 // PUANLAR VE SEVİYELER ("Ben" sekmesi)
 const SEVIYELER = [
-  { min: 0,   ad: "Fidan",          simge: "🌱", aciklama: "Yolculuk başlıyor" },
-  { min: 40,  ad: "Fidanlık",       simge: "🌿", aciklama: "Fidanların kök salıyor" },
+  { min: 0, ad: "Fidan", simge: "🌱", aciklama: "Yolculuk başlıyor" },
+  { min: 40, ad: "Fidanlık", simge: "🌿", aciklama: "Fidanların kök salıyor" },
   { min: 120, ad: "Orman Çiftliği", simge: "🌳", aciklama: "Çorak toprağı yeşerten" },
-  { min: 300, ad: "Ulu Çınar",      simge: "🏛️", aciklama: "Yürüyen Köşk'ün çınarı gibi kalıcı" },
+  { min: 300, ad: "Ulu Çınar", simge: "🏛️", aciklama: "Yürüyen Köşk'ün çınarı gibi kalıcı" },
 ];
 const ROZETLER = [
-  { simge: "🌱", ad: "İlk Fidan",      aciklama: "İlk fidanını dik",              kazandi: function (s) { return s.dikim >= 1; } },
-  { simge: "🌿", ad: "İğde",           aciklama: "5 fidan dik",                   kazandi: function (s) { return s.dikim >=5; } },
-  { simge: "💧", ad: "Can Suyu",       aciklama: "10 kez fidan sula",             kazandi: function (s) { return s.sulama>=10; } },
-  { simge: "🤝", ad: "İmececi",        aciklama: "3 etkinliğe katıl",             kazandi: function (s) { return s.etkinlik>=3; } },
-  { simge: "🏠", ad: "Yürüyen Köşk",   aciklama: "Bir ağacı korumak için bildir", kazandi: function (s) { return s.koruma>=1; } },
-  { simge: "✊", ad: "Ortak Ses",      aciklama: "5 bildirime destek ver",        kazandi: function (s) { return s.destek>=5; } },
+  { simge: "🌱", ad: "İlk Fidan", aciklama: "İlk fidanını dik", kazandi: function (s) { return s.dikim >= 1; } },
+  { simge: "🌿", ad: "İğde", aciklama: "5 fidan dik", kazandi: function (s) { return s.dikim >= 5; } },
+  { simge: "💧", ad: "Can Suyu", aciklama: "10 kez fidan sula", kazandi: function (s) { return s.sulama >= 10; } },
+  { simge: "🤝", ad: "İmececi", aciklama: "3 etkinliğe katıl", kazandi: function (s) { return s.etkinlik >= 3; } },
+  { simge: "🏠", ad: "Yürüyen Köşk", aciklama: "Bir ağacı korumak için bildir", kazandi: function (s) { return s.koruma >= 1; } },
+  { simge: "✊", ad: "Ortak Ses", aciklama: "5 bildirime destek ver", kazandi: function (s) { return s.destek >= 5; } },
   { simge: "🌾", ad: "Orman Çiftliği", aciklama: "Orman Çiftliği seviyesine ulaş", kazandi: function (s) { return s.puan >= 120; } },
-  { simge: "🏛️", ad: "Ulu Çınar",      aciklama: "En yüksek seviyeye ulaş",       kazandi: function (s) { return s.puan>=300; } },
-  { simge: "🚂", ad: "Bilecik Görüşmesi", aciklama: "Bir etkinlik aç", kazandi: function (s) { return s.acilan>=1; } },
+  { simge: "🏛️", ad: "Ulu Çınar", aciklama: "En yüksek seviyeye ulaş", kazandi: function (s) { return s.puan >= 300; } },
+  { simge: "🚂", ad: "Bilecik Görüşmesi", aciklama: "Bir etkinlik aç", kazandi: function (s) { return s.acilan >= 1; } },
 ];
 
 // Fidan kaç gündür sulanmadı?
@@ -228,11 +229,11 @@ function fidanlariCiz() {
 
   veri.fidanlar.forEach(function (fidan, sira) {
     const susuz = kacGunOldu(fidan.sonSulama) >= SUSUZ_GUN;
-    if(filtre==="susuz" && !susuz) return;
-    
-    if(filtre==="saglikli" && susuz) return;
+    if (filtre === "susuz" && !susuz) return;
 
-    if(filtre==="etkinlik"||filtre==="tehlike") return;
+    if (filtre === "saglikli" && susuz) return;
+
+    if (filtre === "etkinlik" || filtre === "tehlike") return;
 
     const simge = susuz ? "🥀" : "🌳";
     L.marker([fidan.lat, fidan.lon], {
@@ -240,12 +241,12 @@ function fidanlariCiz() {
     })
       .addTo(fidanKatmani)
       .bindPopup("<b>" + (fidan.isim || fidan.tur) + "</b><br>" +
-                 fidan.tur + " · " + fidan.kim + " dikti<br>" +
-                 "Son sulama: " + kacGunOldu(fidan.sonSulama) + " gün önce<br>" +
-                 '<button class="btn small" onclick="sula(' + sira + ')">💧 Suladım</button>');
+        fidan.tur + " · " + fidan.kim + " dikti<br>" +
+        "Son sulama: " + kacGunOldu(fidan.sonSulama) + " gün önce<br>" +
+        '<button class="btn small" onclick="sula(' + sira + ')">💧 Suladım</button>');
   });
-  if(filtre==="hepsi"|| filtre==="etkinlik") etkinlikleriCiz();
-  if(filtre==="hepsi"|| filtre==="tehlike") raporlariCiz();
+  if (filtre === "hepsi" || filtre === "etkinlik") etkinlikleriCiz();
+  if (filtre === "hepsi" || filtre === "tehlike") raporlariCiz();
   susuzListesiniGoster();
 }
 
@@ -335,12 +336,13 @@ $("#pickOk").addEventListener("click", function () {
   const tur = secimTuru;
   yerSecmeyiBitir();
 
-    if (tur === "tree") {
+  if (tur === "tree") {
     fidanFormunuAc(merkez.lat, merkez.lng);
   } else if (tur === "event") {
     etkinlikFormunuAc(merkez.lat, merkez.lng);
   } else if (tur === "report") {
-    raporFormunuAc(merkez.lat, merkez.lng);}
+    raporFormunuAc(merkez.lat, merkez.lng);
+  }
   else {
     bildir("Bu özellik yakında geliyor 🙂");
   }
@@ -379,7 +381,7 @@ $("#sheetForm").addEventListener("submit", function (olay) {
     formuKapat();
     fidanlariCiz();
     bildir("🌱 Fidanın ormana eklendi!");
-    } else if (form.dataset.tur === "event") {
+  } else if (form.dataset.tur === "event") {
     const kim = localStorage.getItem("ad");
 
     veri.etkinlikEkle({
@@ -395,7 +397,7 @@ $("#sheetForm").addEventListener("submit", function (olay) {
     formuKapat();
     etkinlikleriGoster();
     bildir("📅 Etkinlik yayında!");
-    } else if (form.dataset.tur === "report") {
+  } else if (form.dataset.tur === "report") {
     const kim = localStorage.getItem("ad");
 
     veri.raporEkle({
@@ -411,11 +413,11 @@ $("#sheetForm").addEventListener("submit", function (olay) {
 
     formuKapat();
     bildir("🪓 Bildirimin yayında. Topluluktan destek toplanıyor!");
-    } else if (form.dataset.tur === "karsilama") {
+  } else if (form.dataset.tur === "karsilama") {
     const ad = $("#kAd").value.trim();
-    localStorage.setItem("ad",ad);
+    localStorage.setItem("ad", ad);
     formuKapat();
-    bildir("Merhaba "+ ad +"! 🌱");
+    bildir("Merhaba " + ad + "! 🌱");
     profiliGoster();
   }
 });
@@ -424,8 +426,8 @@ function sula(sira) {
   veri.fidanSula(sira);
   const etiket = "sulamaSayisi_" + localStorage.getItem("ad");   // her kişinin sayısı ayrı
   localStorage.setItem(etiket, Number(localStorage.getItem(etiket) || 0) + 1);
- fidanlariCiz();
- bildir("💧 Teşekkürler, fidan sulandı!");
+  fidanlariCiz();
+  bildir("💧 Teşekkürler, fidan sulandı!");
 }
 
 // SU BEKLEYEN FİDANLAR LİSTESİ
@@ -441,15 +443,15 @@ function susuzListesiniGoster() {
 
     kutu.innerHTML +=
       '<div class="item">' +
-        '<div class="thumb">🥀</div>' +
-          '<div class="body">' +
-          '<div class="title">' + (fidan.isim || fidan.tur) + '</div>' +
-          '<div class="sub">' + fidan.tur + ' · ' + fidan.kim + ' dikti · ' + gun + ' gündür susuz</div>' +
-        '</div>' +
-        '<div class="acts">' +
-          '<button class="btn small" onclick="sula(' + sira + ')">💧 Suladım</button>' +
-          '<button class="btn small ghost" onclick="fidanaGit(' + sira + ')">Haritada</button>' +
-        '</div>' +
+      '<div class="thumb">🥀</div>' +
+      '<div class="body">' +
+      '<div class="title">' + (fidan.isim || fidan.tur) + '</div>' +
+      '<div class="sub">' + fidan.tur + ' · ' + fidan.kim + ' dikti · ' + gun + ' gündür susuz</div>' +
+      '</div>' +
+      '<div class="acts">' +
+      '<button class="btn small" onclick="sula(' + sira + ')">💧 Suladım</button>' +
+      '<button class="btn small ghost" onclick="fidanaGit(' + sira + ')">Haritada</button>' +
+      '</div>' +
       '</div>';
   });
 
@@ -483,12 +485,12 @@ function anaSayfayiGuncelle() {
     if (kacGunOldu(fidan.sonSulama) >= SUSUZ_GUN) susuzSayisi++;
   });
   $("#statThirsty").textContent = susuzSayisi;
-   // 4) Korunan ağaç sayısı
+  // 4) Korunan ağaç sayısı
   let korunanSayisi = 0;
   veri.raporlar.forEach(function (rapor) {
     if (rapor.durum === "korundu") korunanSayisi++;
   });
-  $("#statSaved").textContent=korunanSayisi;
+  $("#statSaved").textContent = korunanSayisi;
 
 }
 
@@ -568,17 +570,17 @@ function etkinlikSatiri(etkinlik, sira) {
   const katiliyor = etkinlik.katilanlar.includes(ad);
 
   return '<div class="item">' +
-      '<div class="thumb">📅</div>' +
-        '<div class="body" onclick="etkinlikDetay(' + sira + ')">' +
-        '<div class="title">' + etkinlik.baslik + '</div>' +
-        '<div class="sub">' + tarihYaz(etkinlik.tarih) + '<br>' +
-          etkinlik.yer + ' · ' + etkinlik.katilanlar.length + ' kişi katılıyor</div>' +
-      '</div>' +
-      '<div class="acts">' +
-        (katiliyor
-          ? '<button class="btn small done">Katılıyorsun ✓</button>'
-          : '<button class="btn small" onclick="katil(' + sira + ')">Katıl</button>') +
-      '</div>' +
+    '<div class="thumb">📅</div>' +
+    '<div class="body" onclick="etkinlikDetay(' + sira + ')">' +
+    '<div class="title">' + etkinlik.baslik + '</div>' +
+    '<div class="sub">' + tarihYaz(etkinlik.tarih) + '<br>' +
+    etkinlik.yer + ' · ' + etkinlik.katilanlar.length + ' kişi katılıyor</div>' +
+    '</div>' +
+    '<div class="acts">' +
+    (katiliyor
+      ? '<button class="btn small done">Katılıyorsun ✓</button>'
+      : '<button class="btn small" onclick="katil(' + sira + ')">Katıl</button>') +
+    '</div>' +
     '</div>';
 }
 
@@ -605,7 +607,7 @@ function etkinlikleriGoster() {
   yaklasanlar.slice(0, 3).forEach(function (x) { ilkUc += etkinlikSatiri(x.etkinlik, x.sira); });
   $("#homeEvents").innerHTML = ilkUc || '<div class="empty">Yaklaşan etkinlik yok. İlkini sen aç!</div>';
   fidanlariCiz();   // haritayı da güncelle
-  
+
   // Detay penceresi açıksa onu da güncelle (örneğin "Katıl"a basınca "Katılıyorsun ✓" olsun)
   if (acikEtkinlikId !== null && !$("#sheet").classList.contains("hidden")) {
     const i = veri.etkinlikler.findIndex(function (e) { return e.id === acikEtkinlikId; });
@@ -617,7 +619,7 @@ function etkinlikleriGoster() {
 etkinlikleriGoster();
 function katil(sira) {
   const ad = localStorage.getItem("ad") || "Misafir";
-  veri.etkinligeKatil(sira,ad);
+  veri.etkinligeKatil(sira, ad);
   etkinlikleriGoster();
   bildir("🤝 Etkinliğe katıldın!");
 }
@@ -632,9 +634,9 @@ function etkinlikleriCiz() {
     })
       .addTo(fidanKatmani)
       .bindPopup("<b>📅 " + etkinlik.baslik + "</b><br>" +
-                 tarihYaz(etkinlik.tarih) + "<br>" +
-                 etkinlik.yer + " · " + etkinlik.katilanlar.length + " kişi katılıyor<br>" +
-                 '<button class="btn small" onclick="katil(' + sira + ')">Katıl</button>');
+        tarihYaz(etkinlik.tarih) + "<br>" +
+        etkinlik.yer + " · " + etkinlik.katilanlar.length + " kişi katılıyor<br>" +
+        '<button class="btn small" onclick="katil(' + sira + ')">Katıl</button>');
   });
 }
 // AĞAÇ KORUMA BİLDİRİM FORMU
@@ -685,13 +687,13 @@ function raporlariGoster() {
 
     html +=
       '<div class="item">' +
-        '<div class="thumb">' + (korundu ? "🏠" : "🪓") + '</div>' +
-        '<div class="body">' +
-          '<div class="title">' + (korundu ? "✅ Korundu: " : "") + r.baslik + '</div>' +
-          '<div class="sub">' + (r.aciklama || "") + '<br>' +
-            r.kim + ' · ' + tarihYaz(r.tarih) + ' · <b>' + r.destekler.length + ' destek</b></div>' +
-        '</div>' +
-        '<div class="acts">' + butonlar + '</div>' +
+      '<div class="thumb">' + (korundu ? "🏠" : "🪓") + '</div>' +
+      '<div class="body">' +
+      '<div class="title">' + (korundu ? "✅ Korundu: " : "") + r.baslik + '</div>' +
+      '<div class="sub">' + (r.aciklama || "") + '<br>' +
+      r.kim + ' · ' + tarihYaz(r.tarih) + ' · <b>' + r.destekler.length + ' destek</b></div>' +
+      '</div>' +
+      '<div class="acts">' + butonlar + '</div>' +
       '</div>';
   });
 
@@ -705,7 +707,7 @@ function korunduIsaretle(sira) {
 }
 function destekle(sira) {
   const ad = localStorage.getItem("ad") || "Misafir";
-  veri.raporaDestekVer(sira,ad);
+  veri.raporaDestekVer(sira, ad);
   bildir("✊ Desteğin eklendi!");
 }
 // BİLDİRİMLERİ HARİTAYA ÇİZ
@@ -718,9 +720,9 @@ function raporlariCiz() {
     })
       .addTo(fidanKatmani)
       .bindPopup("<b>🪓 " + rapor.baslik + "</b><br>" +
-                 (rapor.aciklama || "") + "<br>" +
-                 rapor.destekler.length + " destek<br>" +
-                 '<button class="btn small" onclick="destekle(' + sira + ')">✊ Destekle</button>');
+        (rapor.aciklama || "") + "<br>" +
+        rapor.destekler.length + " destek<br>" +
+        '<button class="btn small" onclick="destekle(' + sira + ')">✊ Destekle</button>');
   });
 }
 
@@ -732,7 +734,7 @@ function sayaclariHesapla() {
   const s = { dikim: 0, sulama: 0, etkinlik: 0, koruma: 0, destek: 0, acilan: 0 };
 
   veri.fidanlar.forEach(function (f) { if (f.kim === ad) s.dikim++; });
-    veri.etkinlikler.forEach(function (e) {
+  veri.etkinlikler.forEach(function (e) {
     if (e.katilanlar.includes(ad)) s.etkinlik++;   // katıldığı etkinlikler
     if (e.kim === ad) s.acilan++;                  // kendi açtığı etkinlikler
   });
@@ -740,7 +742,7 @@ function sayaclariHesapla() {
     if (r.kim === ad) s.koruma++;
     else if (r.destekler.includes(ad)) s.destek++;
   });
-    s.sulama = Number(localStorage.getItem("sulamaSayisi_" + ad) || 0);   // bu kişinin bu telefondaki sulamaları
+  s.sulama = Number(localStorage.getItem("sulamaSayisi_" + ad) || 0);   // bu kişinin bu telefondaki sulamaları
 
   s.puan = s.dikim * 10 + s.koruma * 8 + s.etkinlik * 5 + s.sulama * 2 + s.destek * 1;
   return s;
@@ -784,27 +786,27 @@ function profiliGoster() {
   let html = "";
   SEVIYELER.forEach(function (x) {
     html += '<div class="lv' + (x === seviye ? " cur" : "") + '">' +
-              '<span class="ic">' + x.simge + '</span>' +
-              '<span><b>' + x.ad + '</b> · ' + x.min + '+ puan<br><small class="muted">' + x.aciklama + '</small></span>' +
-            '</div>';
+      '<span class="ic">' + x.simge + '</span>' +
+      '<span><b>' + x.ad + '</b> · ' + x.min + '+ puan<br><small class="muted">' + x.aciklama + '</small></span>' +
+      '</div>';
   });
   $("#levels").innerHTML = html;
 
   // İsim kutusu (yazarken üzerine yazmasın diye kontrol ediyoruz)
   if (document.activeElement !== $("#pName")) $("#pName").value = localStorage.getItem("ad") || "";
-  
+
   // Rozetler: kazanılanlar renkli, kazanılmayanlar soluk
   let rozetHtml = "";
   ROZETLER.forEach(function (r) {
     const kazandi = r.kazandi(s);
     rozetHtml += '<div class="badge' + (kazandi ? "" : " locked") + '">' +
-                   '<div class="ic">' + r.simge + '</div>' +
-                   '<div class="nm">' + r.ad + '</div>' +
-                   '<div class="ds">' + r.aciklama + '</div>' +
-                 '</div>';
+      '<div class="ic">' + r.simge + '</div>' +
+      '<div class="nm">' + r.ad + '</div>' +
+      '<div class="ds">' + r.aciklama + '</div>' +
+      '</div>';
   });
   $("#badges").innerHTML = rozetHtml;
-  
+
   // Yeni seviyeye çıktıysa kutla (sadece daha yükseğe çıkınca)
   const seviyeSirasi = SEVIYELER.indexOf(seviye);
   const enYuksek = Number(localStorage.getItem("enYuksekSeviye") || 0);
@@ -827,9 +829,9 @@ function profiliGoster() {
 // İsim kutusuna yeni bir ad yazılınca
 $("#pName").addEventListener("change", function () {
   const yeniAd = $("#pName").value.trim();
-    if (yeniAd === "") {
-    bildir("Adın boş olamaz"); 
-    $("#pName").value =localStorage.getItem("ad");
+  if (yeniAd === "") {
+    bildir("Adın boş olamaz");
+    $("#pName").value = localStorage.getItem("ad");
     return;   // fonksiyondan çık, aşağıdaki kayıt kodları çalışmasın
   }
   localStorage.setItem("ad", yeniAd);
@@ -861,7 +863,7 @@ if (kayitliTema) {
 $("#temaBtn").addEventListener("click", function () {
   const gece = !document.documentElement.classList.contains("gece");   // şu anki temanın tersi
   temayiUygula(gece);
-  localStorage.setItem("tema",gece ? "gece" : "gunduz");
+  localStorage.setItem("tema", gece ? "gece" : "gunduz");
 });
 
 // ETKİNLİK DETAYI
@@ -874,7 +876,7 @@ function etkinlikDetay(sira) {
   acikEtkinlikId = e.id;
 
   // WhatsApp'ta gönderilecek hazır mesaj
-    const mesaj = "*" + e.baslik + "*\nTarih: " + tarihYaz(e.tarih) + "\nYer: " + e.yer +
+  const mesaj = "*" + e.baslik + "*\nTarih: " + tarihYaz(e.tarih) + "\nYer: " + e.yer +
     "\n\nSen de gel, birlikte fidan dikelim! Yeşil Vatan'da katıl:\nhttps://ozlemnurdnc.github.io/yesil-vatan/";
 
   const form = $("#sheetForm");
@@ -896,10 +898,10 @@ function etkinlikDetay(sira) {
 }
 // "Haritada göster" butonu: haritayı etkinliğin yerine götür
 function etkinligeGit(sira) {
-  const etkinlik = veri.etkinlikler[sira];      
-  formuKapat();                                  
-  openTab("map");                             
-  harita.setView([etkinlik.lat, etkinlik.lon], 17);   
+  const etkinlik = veri.etkinlikler[sira];
+  formuKapat();
+  openTab("map");
+  harita.setView([etkinlik.lat, etkinlik.lon], 17);
 }
 // KARŞILAMA EKRANI (ilk açılışta adı sor)
 function karsilamaAc() {

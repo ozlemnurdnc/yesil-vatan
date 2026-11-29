@@ -29,7 +29,7 @@ self.addEventListener("activate", function (olay) {
   olay.waitUntil(
     caches.keys().then(function (adlar) {
       return Promise.all(adlar.filter(function (ad) { return ad !== ONBELLEK; })
-                              .map(function (ad) { return caches.delete(ad); }));
+        .map(function (ad) { return caches.delete(ad); }));
     })
   );
   self.clients.claim();
