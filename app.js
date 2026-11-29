@@ -99,6 +99,25 @@ if (harita === null) haritayiHazirla();   // harita yoksa önce oluştur
     }
   );
 });
+// GÜVENLİK: Firebase'den gelen yazıları temizle
+// Biri fidan adına HTML kodu yazarsa, kod olarak çalışmasın; düz yazı olarak görünsün.
+function temizle(deger) {
+  if (typeof deger === "string") {
+    return deger.replace(/[&<>"']/g, function (k) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[k];
+    });
+  }
+  if (Array.isArray(deger)) return deger.map(temizle);   // listelerin içindekileri de temizle
+  return deger;                                          // sayılar olduğu gibi kalsın
+}
+
+// Firebase belgesini okuyup içindeki bütün yazıları temizler
+function belgeyiOku(belge) {
+  const sonuc = { id: belge.id };
+  const ham = belge.data();
+  Object.keys(ham).forEach(function (alan) { sonuc[alan] = temizle(ham[alan]); });
+  return sonuc;
+}
 // VERİLER
 const veri = {
   fidanlar: [],       // Firebase'den gelen fidanlar burada tutulur
@@ -151,7 +170,7 @@ const veri = {
 // Firebase'de fidanlar değişince (biri fidan dikince ya da sulayınca) otomatik güncelle
 db.collection("fidanlar").onSnapshot(function (sonuc) {
   veri.fidanlar = sonuc.docs.map(function (belge) {
-    return Object.assign({ id: belge.id }, belge.data());
+    return belgeyiOku(belge);
   });
   fidanlariCiz();
 });
@@ -159,7 +178,7 @@ db.collection("fidanlar").onSnapshot(function (sonuc) {
 // Firebase'de etkinlikler değişince otomatik güncelle
 db.collection("etkinlikler").onSnapshot(function (sonuc) {
   veri.etkinlikler = sonuc.docs.map(function (belge) {
-    return Object.assign({ id: belge.id }, belge.data());
+    return belgeyiOku(belge);
   });
   etkinlikleriGoster();
 });
@@ -167,7 +186,7 @@ db.collection("etkinlikler").onSnapshot(function (sonuc) {
 // Firebase'de bildirimler değişince otomatik güncelle
 db.collection("raporlar").onSnapshot(function (sonuc) {
   veri.raporlar = sonuc.docs.map(function (belge) {
-    return Object.assign({ id: belge.id }, belge.data());
+    return belgeyiOku(belge);
   });
   raporlariGoster();
   fidanlariCiz();
