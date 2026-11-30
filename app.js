@@ -946,7 +946,7 @@ function etkinlikDetay(sira) {
   acikEtkinlikId = e.id;
 
   // WhatsApp'ta gönderilecek hazır mesaj
-  const mesaj = "*" + e.baslik + "*\nTarih: " + tarihYaz(e.tarih) + "\nYer: " + e.yer +
+  const mesaj = "*" + duzYazi(e.baslik) + "*\nTarih: " + tarihYaz(e.tarih) + "\nYer: " + duzYazi(e.yer) +
     "\n\nSen de gel, birlikte fidan dikelim! Yeşil Vatan'da katıl:\nhttps://ozlemnurdnc.github.io/yesil-vatan/";
 
   const form = $("#sheetForm");
@@ -959,8 +959,12 @@ function etkinlikDetay(sira) {
     (katiliyor
       ? '<button type="button" class="btn full done">Katılıyorsun ✓</button>'
       : '<button type="button" class="btn full" onclick="katil(' + sira + ')">Katıl</button>') +
+    '<div class="ikili">' +
     '<button type="button" class="btn ghost full" onclick="etkinligeGit(' + sira + ')">📍 Haritada göster</button>' +
+    '<a class="btn ghost full" target="_blank" href="' + takvimLinki(e) + '">📅 Takvimime ekle</a>' +
+    '</div>' +
     '<a class="btn full wa" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(mesaj) + '">💬 Arkadaşlarını çağır</a>' +
+
     (e.uid === benimUid() ? '<button type="button" class="btn red full" onclick="etkinligiSil(' + sira + ')">🗑️ Etkinliği iptal et</button>' : '') +
     '<button type="button" class="btn ghost full" onclick="formuKapat()">Kapat</button>';
 
@@ -1175,11 +1179,36 @@ function raporuSil(sira) {
 // Geçmiş bir etkinlik için sade satır (Katıl butonu yok)
 function gecmisSatiri(e) {
   return '<div class="item">' +
-      '<div class="thumb">✅</div>' +
-      '<div class="body">' +
-        '<div class="title">' + e.baslik + '</div>' +
-        '<div class="sub">' + tarihYaz(e.tarih) + '<br>' +
-          e.yer + ' · ' + e.katilanlar.length + ' kişi katıldı</div>' +
-      '</div>' +
+    '<div class="thumb">✅</div>' +
+    '<div class="body">' +
+    '<div class="title">' + e.baslik + '</div>' +
+    '<div class="sub">' + tarihYaz(e.tarih) + '<br>' +
+    e.yer + ' · ' + e.katilanlar.length + ' kişi katıldı</div>' +
+    '</div>' +
     '</div>';
+}// Temizlenmiş yazıyı (örneğin "Atatürk&#39;ün") tekrar düz yazıya çevirir.
+// Sadece WhatsApp ve takvim linklerinin içine yazı koyarken kullanılır.
+function duzYazi(metin) {
+  const kutu = document.createElement("textarea");
+  kutu.innerHTML = metin;
+  return kutu.value;
+}
+
+// Tarihi Google Takvim'in istediği biçime çevirir: 20261210T100000
+function takvimTarihi(zaman) {
+  const d = new Date(zaman);
+  const iki = function (n) { return String(n).padStart(2, "0"); };   // 5 → "05"
+  return d.getFullYear() + iki(d.getMonth() + 1) + iki(d.getDate()) +
+    "T" + iki(d.getHours()) + iki(d.getMinutes()) + "00";
+}
+
+// Etkinliği Google Takvim'e ekleyen link
+function takvimLinki(e) {
+  const bitis = e.tarih + 2 * 60 * 60 * 1000;   // etkinlik 2 saat sürsün
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent("🌱 " + duzYazi(e.baslik)) +
+    "&dates=" + takvimTarihi(e.tarih) + "/" + takvimTarihi(bitis) +
+    "&location=" + encodeURIComponent(duzYazi(e.yer)) +
+    "&details=" + encodeURIComponent("Yeşil Vatan dikim etkinliği. Düzenleyen: " + duzYazi(e.kim) +
+      "\nhttps://ozlemnurdnc.github.io/yesil-vatan/");
 }

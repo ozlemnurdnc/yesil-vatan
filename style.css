@@ -774,3 +774,6 @@ html.gece .giris-sekmeler button.secili, html.gece .link-btn { color: #86efac; }
 /* Onay penceresi: ekranın ortasında küçük kutu */
 .sheet.orta { align-items: center; padding: 20px; }
 .sheet.orta .sheet-body { border-radius: 20px; max-width: 360px; text-align: center; }
+/* Yan yana iki buton */
+.ikili{display:flex;gap:8px;}
+.ikili .btn{flex:1;min-width:0;}
