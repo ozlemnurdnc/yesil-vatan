@@ -587,12 +587,13 @@ function etkinlikFormunuAc(lat, lon) {
   const form = $("#sheetForm");
 
   // Varsayılan tarih: yarın (YYYY-AA-GG biçiminde)
+  const bugun = new Date().toISOString().slice(0, 10);   // bugünün tarihi (YYYY-AA-GG)
   const yarin = new Date(Date.now() + GUN).toISOString().slice(0, 10);
 
   form.innerHTML =
     '<h3>📅 Dikim etkinliği aç</h3>' +
     '<label class="field">Başlık <input id="eBaslik" required maxlength="60" placeholder="ör. Okul bahçesine 20 fidan"></label>' +
-    '<label class="field">Tarih <input id="eTarih" type="date" required value="' + yarin + '"></label>' +
+    '<label class="field">Tarih <input id="eTarih" type="date" required min="' + bugun + '" value="' + yarin + '"></label>' +
     '<label class="field">Buluşma yeri <input id="eYer" required maxlength="60" placeholder="ör. Park girişi"></label>' +
     '<button class="btn full" type="submit">Etkinliği yayınla 📅</button>' +
     '<button class="btn ghost full" type="button" id="eVazgec">Vazgeç</button>';
@@ -636,19 +637,30 @@ function etkinlikSatiri(etkinlik, sira) {
 function etkinlikleriGoster() {
   // Her etkinliğin listedeki sırasını da yanında tut (Katıl butonu için lazım)
   let yaklasanlar = [];
+  let gecmisler = [];
   veri.etkinlikler.forEach(function (etkinlik, sira) {
     if (etkinlik.tarih > Date.now() - GUN) {          // geçmiş etkinlikleri gösterme
       yaklasanlar.push({ etkinlik: etkinlik, sira: sira });
+    } else {
+      gecmisler.push({ etkinlik: etkinlik, sira: sira });
     }
   });
 
   // Tarihe göre sırala: en yakın etkinlik en üstte
   yaklasanlar.sort(function (a, b) { return a.etkinlik.tarih - b.etkinlik.tarih; });
 
-  // Etkinlik sekmesi: hepsi
-  let hepsi = "";
-  yaklasanlar.forEach(function (x) { hepsi += etkinlikSatiri(x.etkinlik, x.sira); });
-  $("#eventList").innerHTML = hepsi || '<div class="empty">Yaklaşan etkinlik yok. İlkini sen aç!</div>';
+  // Etkinlik sekmesi: önce yaklaşanlar, sonra geçmişler
+  let yaklasanHtml = "";
+  yaklasanlar.forEach(function (x) { yaklasanHtml += etkinlikSatiri(x.etkinlik, x.sira); });
+
+  gecmisler.sort(function (a, b) { return b.etkinlik.tarih - a.etkinlik.tarih; });   // en yenisi üstte
+  let gecmisHtml = "";
+  gecmisler.slice(0, 10).forEach(function (x) { gecmisHtml += gecmisSatiri(x.etkinlik); });   // en fazla 10 tane
+
+  $("#eventList").innerHTML =
+    '<h3 class="section-title">📅 Yaklaşan etkinlikler</h3>' +
+    (yaklasanHtml || '<div class="empty">Yaklaşan etkinlik yok. İlkini sen aç!</div>') +
+    (gecmisHtml ? '<h3 class="section-title">✅ Geçmiş etkinlikler</h3>' + gecmisHtml : '');
 
   // Ana sayfa: ilk 3 tanesi
   let ilkUc = "";
@@ -750,10 +762,10 @@ function raporlariGoster() {
       '</div>' +
       '<div class="acts">' + butonlar + '</div>' +
       '</div>';
-      if (korundu) korunanHtml += satir; else acikHtml += satir;   // doğru bölüme koy
+    if (korundu) korunanHtml += satir; else acikHtml += satir;   // doğru bölüme koy
   });
 
-   $("#reportList").innerHTML =
+  $("#reportList").innerHTML =
     '<h3 class="section-title">🪓 Tehlikedeki ağaçlar</h3>' +
     (acikHtml || '<div class="empty">Şu an tehlikede bildirilen ağaç yok. 🎉</div>') +
     (korunanHtml ? '<h3 class="section-title">🏠 Korunan ağaçlar</h3>' + korunanHtml : '');
@@ -1159,4 +1171,15 @@ function raporuSil(sira) {
       bildir("Bildirim silindi.");
     }
   );
+}
+// Geçmiş bir etkinlik için sade satır (Katıl butonu yok)
+function gecmisSatiri(e) {
+  return '<div class="item">' +
+      '<div class="thumb">✅</div>' +
+      '<div class="body">' +
+        '<div class="title">' + e.baslik + '</div>' +
+        '<div class="sub">' + tarihYaz(e.tarih) + '<br>' +
+          e.yer + ' · ' + e.katilanlar.length + ' kişi katıldı</div>' +
+      '</div>' +
+    '</div>';
 }
