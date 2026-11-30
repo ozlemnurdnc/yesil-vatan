@@ -11,7 +11,7 @@ Yeşil Vatan; mahalledeki insanları **fidan dikmek, diktikleri fidanları yaşa
 
 🔗 **Canlı demo:** https://ozlemnurdnc.github.io/yesil-vatan/
 
-🎬 **Tanıtım videosu:** VİDEO_LİNKİ_BURAYA
+🎬 **Tanıtım videosu:** [Google Drive'da izle](https://drive.google.com/file/d/1FlmM3ioGPsSubspws-roJNIoj4TSHAtX/view?usp=sharing)
 
 ---
 
