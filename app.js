@@ -125,6 +125,9 @@ function belgeyiOku(belge) {
   Object.keys(ham).forEach(function (alan) { sonuc[alan] = temizle(ham[alan]); });
   return sonuc;
 }
+function kayitHatasi() {
+  bildir("⚠️ Kaydedilemedi, tekrar dene");
+}
 // VERİLER
 const veri = {
   fidanlar: [],       // Firebase'den gelen fidanlar burada tutulur
@@ -132,18 +135,18 @@ const veri = {
   raporlar: [],       // Firebase'den gelen ağaç koruma bildirimleri
   // Yeni fidanı Firebase'e ekle
   fidanEkle: function (fidan) {
-    db.collection("fidanlar").add(fidan);
+    db.collection("fidanlar").add(fidan).catch(kayitHatasi);
   },
 
   // Fidanın son sulama zamanını Firebase'de güncelle
   fidanSula: function (sira) {
     const id = this.fidanlar[sira].id;
-    db.collection("fidanlar").doc(id).update({ sonSulama: Date.now() });
+    db.collection("fidanlar").doc(id).update({ sonSulama: Date.now() }).catch(kayitHatasi);
   },
 
   // Yeni etkinliği Firebase'e ekle
   etkinlikEkle: function (etkinlik) {
-    db.collection("etkinlikler").add(etkinlik);
+    db.collection("etkinlikler").add(etkinlik).catch(kayitHatasi);
   },
 
   // Kişiyi etkinliğin katılımcılarına ekle (zaten varsa tekrar eklemez)
@@ -151,12 +154,12 @@ const veri = {
     const id = this.etkinlikler[sira].id;
     db.collection("etkinlikler").doc(id).update({
       katilanlar: firebase.firestore.FieldValue.arrayUnion(kisi),
-    });
+    }).catch(kayitHatasi);
   },
 
   // Yeni ağaç koruma bildirimi ekle
   raporEkle: function (rapor) {
-    db.collection("raporlar").add(rapor);
+    db.collection("raporlar").add(rapor).catch(kayitHatasi);
   },
 
   // Bildirime destek ver (aynı kişi iki kez sayılmaz)
@@ -164,24 +167,24 @@ const veri = {
     const id = this.raporlar[sira].id;
     db.collection("raporlar").doc(id).update({
       destekler: firebase.firestore.FieldValue.arrayUnion(kisi),
-    });
+    }).catch(kayitHatasi);
   },
 
   // Ağaç kurtarıldı olarak işaretle
   korunduYap: function (sira) {
     const id = this.raporlar[sira].id;
-    db.collection("raporlar").doc(id).update({ durum: "korundu" });
+    db.collection("raporlar").doc(id).update({ durum: "korundu" }).catch(kayitHatasi);
   },
 
   // Silme: sadece oluşturan kişi silebilir (bunu Firebase kuralları da kontrol edecek)
   fidanSil: function (sira) {
-    db.collection("fidanlar").doc(this.fidanlar[sira].id).delete();
+    db.collection("fidanlar").doc(this.fidanlar[sira].id).delete().catch(kayitHatasi);
   },
   etkinlikSil: function (sira) {
-    db.collection("etkinlikler").doc(this.etkinlikler[sira].id).delete();
+    db.collection("etkinlikler").doc(this.etkinlikler[sira].id).delete().catch(kayitHatasi);
   },
   raporSil: function (sira) {
-    db.collection("raporlar").doc(this.raporlar[sira].id).delete();
+    db.collection("raporlar").doc(this.raporlar[sira].id).delete().catch(kayitHatasi);
   },
 };
 
@@ -905,6 +908,7 @@ $("#pName").addEventListener("change", function () {
     return;   // fonksiyondan çık, aşağıdaki kayıt kodları çalışmasın
   }
   localStorage.setItem("ad", yeniAd);
+  if (auth.currentUser) auth.currentUser.updateProfile({ displayName: yeniAd });
   bildir("Merhaba " + yeniAd + " 🌱");
   profiliGoster();
   etkinlikleriGoster();
