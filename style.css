@@ -1047,3 +1047,20 @@ html.gece .puanlar b {
 html.gece .puan-detay summary {
   color: #4ade80;
 }
+
+/* Google ile giriş butonu */
+.btn.google-btn {
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #dadce0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+html.gece .btn.google-btn {
+  background: #fff;
+  color: #1f1f1f;
+}
