@@ -411,11 +411,16 @@ $("#sheetForm").addEventListener("submit", function (olay) {
     fidanlariCiz();
     bildir("🌱 Fidanın ormana eklendi!");
   } else if (form.dataset.tur === "event") {
+    const zaman = new Date($("#eTarih").value + "T" + $("#eSaat").value).getTime();
+    if (zaman < Date.now()) {
+      bildir("⏰ Geçmiş bir saat seçtin, ileri bir saat seç.");
+      return;
+    }
     const kim = localStorage.getItem("ad");
 
     veri.etkinlikEkle({
       baslik: $("#eBaslik").value.trim(),
-      tarih: new Date($("#eTarih").value + "T10:00").getTime(),
+      tarih: zaman,
       yer: $("#eYer").value.trim(),
       lat: Number(form.dataset.lat),
       lon: Number(form.dataset.lon),
@@ -595,13 +600,12 @@ function etkinlikFormunuAc(lat, lon) {
   const form = $("#sheetForm");
 
   // Varsayılan tarih: yarın (YYYY-AA-GG biçiminde)
-  const bugun = new Date().toISOString().slice(0, 10);   // bugünün tarihi (YYYY-AA-GG)
-  const yarin = new Date(Date.now() + GUN).toISOString().slice(0, 10);
-
+  const bugun = new Date().toLocaleDateString("sv-SE");   // bugünün tarihi (YYYY-AA-GG)
   form.innerHTML =
     '<h3>📅 Dikim etkinliği aç</h3>' +
     '<label class="field">Başlık <input id="eBaslik" required maxlength="60" placeholder="ör. Okul bahçesine 20 fidan"></label>' +
-    '<label class="field">Tarih <input id="eTarih" type="date" required min="' + bugun + '" value="' + yarin + '"></label>' +
+    '<label class="field">Tarih <input id="eTarih" type="date" required min="' + bugun + '" value="' + bugun + '"></label>' +
+    '<label class="field">Saat <input id="eSaat" type="time" required value="10:00"></label>' +
     '<label class="field">Buluşma yeri <input id="eYer" required maxlength="60" placeholder="ör. Park girişi"></label>' +
     '<button class="btn full" type="submit">Etkinliği yayınla 📅</button>' +
     '<button class="btn ghost full" type="button" id="eVazgec">Vazgeç</button>';
@@ -618,7 +622,7 @@ function etkinlikFormunuAc(lat, lon) {
 // ETKİNLİK LİSTESİ
 // Tarihi "28 Kasım Cumartesi" gibi yazar
 function tarihYaz(zaman) {
-  return new Date(zaman).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" });
+  return new Date(zaman).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", hour: "2-digit", minute: "2-digit" });
 }
 
 // Bir etkinlik için liste satırı oluşturur
