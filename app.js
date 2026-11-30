@@ -709,7 +709,8 @@ function raporFormunuAc(lat, lon) {
 // AĞAÇ KORUMA LİSTESİ
 function raporlariGoster() {
   const ad = localStorage.getItem("ad");
-  let html = "";
+  let acikHtml = "";      // tehlikedeki ağaçlar
+  let korunanHtml = "";   // korunan ağaçlar
 
   // Açık bildirimler önce, korunanlar sonra gelsin
   let liste = veri.raporlar.map(function (rapor, sira) { return { rapor: rapor, sira: sira }; });
@@ -723,16 +724,23 @@ function raporlariGoster() {
     const korundu = r.durum === "korundu";
     const destekliyor = r.destekler.includes(benimUid());
 
+    const benimki = r.uid === benimUid();   // bu bildirimi ben mi açtım?
     let butonlar = "";
     if (!korundu) {
-      butonlar =
-        (destekliyor
+      if (benimki) {
+        // Bildiren kişi: "Korundu" olarak işaretleyebilir
+        butonlar = '<button class="btn small" onclick="korunduIsaretle(' + x.sira + ')">🏠 Korundu</button>';
+      } else {
+        // Diğerleri: destek verebilir
+        butonlar = destekliyor
           ? '<button class="btn small done">Destekliyorsun ✓</button>'
-          : '<button class="btn small" onclick="destekle(' + x.sira + ')">✊ Destekle</button>') +
-        '<button class="btn small ghost" onclick="korunduIsaretle(' + x.sira + ')">🏠 Korundu</button>';
+          : '<button class="btn small" onclick="destekle(' + x.sira + ')">✊ Destekle</button>';
+      }
     }
+    // Bildiren kişi her zaman silebilir
+    if (benimki) butonlar += '<button class="btn small red" onclick="raporuSil(' + x.sira + ')">🗑️ Sil</button>';
 
-    html +=
+    const satir =
       '<div class="item">' +
       '<div class="thumb">' + (korundu ? "🏠" : "🪓") + '</div>' +
       '<div class="body">' +
@@ -742,9 +750,13 @@ function raporlariGoster() {
       '</div>' +
       '<div class="acts">' + butonlar + '</div>' +
       '</div>';
+      if (korundu) korunanHtml += satir; else acikHtml += satir;   // doğru bölüme koy
   });
 
-  $("#reportList").innerHTML = html || '<div class="empty">Henüz bildirim yok.</div>';
+   $("#reportList").innerHTML =
+    '<h3 class="section-title">🪓 Tehlikedeki ağaçlar</h3>' +
+    (acikHtml || '<div class="empty">Şu an tehlikede bildirilen ağaç yok. 🎉</div>') +
+    (korunanHtml ? '<h3 class="section-title">🏠 Korunan ağaçlar</h3>' + korunanHtml : '');
 }
 
 // "Korundu" butonu
@@ -1134,6 +1146,17 @@ function etkinligiSil(sira) {
     function () {
       veri.etkinlikSil(sira);
       bildir("Etkinlik iptal edildi.");
+    }
+  );
+}
+function raporuSil(sira) {
+  onayIste(
+    "🗑️ Bildirimi sil",
+    "Bu ağaç koruma bildirimi ve aldığı destekler kalıcı olarak silinecek.",
+    "Evet, sil",
+    function () {
+      veri.raporSil(sira);
+      bildir("Bildirim silindi.");
     }
   );
 }
