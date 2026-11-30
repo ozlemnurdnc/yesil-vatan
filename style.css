@@ -777,3 +777,25 @@ html.gece .giris-sekmeler button.secili, html.gece .link-btn { color: #86efac; }
 /* Yan yana iki buton */
 .ikili{display:flex;gap:8px;}
 .ikili .btn{flex:1;min-width:0;}
+/* Tanıtım ekranları */
+.tanitim{position:fixed;inset:0;z-index:4500;background:url("icons/fidan-desen-yesil.svg"),#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;}
+.tanitim[hidden]{display:none;}
+.tanitim-gec,.tanitim-geri{position:absolute;top:28px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:15px;font-weight:600;padding:8px 16px;border-radius:20px;cursor:pointer;}
+.tanitim-gec{right:20px;}
+.tanitim-geri{left:20px;}
+.tanitim-ikon{width:110px;height:110px;border-radius:50%;background:#dcfce7;display:grid;place-items:center;font-size:56px;margin-bottom:22px;}
+html.gece .tanitim-gec,html.gece .tanitim-geri{background:#14532d;border-color:#166534;color:#bbf7d0;}
+html.gece .tanitim h2{color:#4ade80;}
+html.gece .tanitim-kutu{color:#9ca3af;}
+.tanitim h2{color:#16a34a;font-size:26px;margin:0 0 10px;}
+.tanitim p{color:#1f2937;font-size:16px;line-height:1.5;max-width:300px;min-height:72px;margin:0;}
+.tanitim-noktalar{display:flex;gap:6px;margin:22px 0;}
+.tanitim-noktalar span{width:8px;height:8px;border-radius:4px;background:#d1d5db;transition:width .25s;}
+.tanitim-noktalar span.aktif{width:22px;background:#16a34a;}
+.tanitim-ileri{background:#16a34a;color:#fff;border:none;border-radius:14px;padding:13px 34px;font-size:16px;font-weight:700;cursor:pointer;}
+.tanitim-kutu{margin-top:18px;color:#6b7280;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;}
+
+/* Gece modunda tanıtım */
+html.gece .tanitim{background:url("icons/fidan-desen-yesil.svg"),#0f1a14;}
+html.gece .tanitim p{color:#e5e7eb;}
+html.gece .tanitim-ikon{background:#14532d;}

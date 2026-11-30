@@ -55,6 +55,7 @@ document.querySelectorAll(".tabbar button").forEach(function (buton) {
 // AÇILIŞ EKRANI
 $("#splashGo").addEventListener("click", function () {
   if (!auth.currentUser) girisAc("giris");   // giriş yapılmamışsa giriş ekranını arkada hazırla
+  if (!localStorage.getItem("tanitimGoruldu")) tanitimAc();
   $("#splash").classList.add("fade");
 
   setTimeout(function () {
@@ -234,6 +235,12 @@ const ROZETLER = [
   { simge: "🏛️", ad: "Ulu Çınar", aciklama: "En yüksek seviyeye ulaş", kazandi: function (s) { return s.puan >= 300; } },
   { simge: "🚂", ad: "Bilecik Görüşmesi", aciklama: "Bir etkinlik aç", kazandi: function (s) { return s.acilan >= 1; } },
 ];
+const TANITIM = [
+  { ikon: "🌱", baslik: "Fidan dik", yazi: "Haritada yerini seç, fidanını ekle ve suladıkça büyüt." },
+  { ikon: "🤝", baslik: "Topluluğu topla", yazi: "Dikim etkinliği aç, arkadaşlarını çağır, birlikte dikin." },
+  { ikon: "🛡️", baslik: "Ağacı koru", yazi: "Tehlikedeki ağacı bildir, destek topla ve kurtar." }
+];
+let tanitimSira = 0;
 
 // Fidan kaç gündür sulanmadı?
 function kacGunOldu(zaman) {
@@ -1216,3 +1223,39 @@ function takvimLinki(e) {
     "&details=" + encodeURIComponent("Yeşil Vatan dikim etkinliği. Düzenleyen: " + duzYazi(e.kim) +
       "\nhttps://ozlemnurdnc.github.io/yesil-vatan/");
 }
+function tanitimGoster() {
+  const sayfa = TANITIM[tanitimSira];
+  $("#tIkon").textContent = sayfa.ikon;
+  $("#tBaslik").textContent = sayfa.baslik;
+  $("#tYazi").textContent = sayfa.yazi;
+  document.querySelectorAll(".tanitim-noktalar span").forEach(function (nokta, i) {
+    nokta.classList.toggle("aktif", i === tanitimSira);
+  });
+  $("#tIleri").textContent = tanitimSira === TANITIM.length - 1 ? "Başlayalım →" : "İleri →";
+  $("#tGeri").style.visibility = tanitimSira === 0 ? "hidden" : "visible";
+}
+
+function tanitimAc() {
+  tanitimSira = 0;
+  tanitimGoster();
+  $("#tanitim").hidden = false;
+}
+
+function tanitimKapat() {
+  if ($("#tGosterme").checked) localStorage.setItem("tanitimGoruldu", "evet");
+  $("#tanitim").hidden = true;
+}
+$("#tIleri").addEventListener("click", function () {
+  if (tanitimSira === TANITIM.length - 1) {
+    tanitimKapat();
+  } else {
+    tanitimSira++;
+    tanitimGoster();
+  }
+});
+
+$("#tGec").addEventListener("click", tanitimKapat);
+$("#tGeri").addEventListener("click", function () {
+  tanitimSira--;
+  tanitimGoster();
+});
