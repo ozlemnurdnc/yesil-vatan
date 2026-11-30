@@ -3,7 +3,6 @@
   --green-2: #15803d;
   --green-light: #dcfce7;
   --red: #b91c1c;
-  --amber: #d97706;
   --bg: #f3f7f2;
   --card: #fff;
   --text: #1a2e1a;
@@ -25,13 +24,6 @@ body {
   background: var(--bg);
   color: var(--text);
   padding-bottom: calc(72px + env(safe-area-inset-bottom));
-
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding-bottom: calc(72px + env(safe-area-inset-bottom));
-  }
 }
 
 .hidden {
@@ -357,15 +349,30 @@ main {
 }
 
 .crosshair {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 18px; height: 18px; border: 2px solid var(--red); border-radius: 50%;
-  box-shadow: 0 0 0 2px rgba(255,255,255,.8);
-  z-index: 900; pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8);
+  z-index: 900;
+  pointer-events: none;
 }
+
 /* Halkanın tam ortasındaki küçük nokta */
 .crosshair::after {
-  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
 }
 
 .pickbar {
@@ -402,15 +409,7 @@ main {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
 }
 
-.popup b {
-  font-size: 14px;
-}
-
-.popup .btn {
-  margin-top: 6px;
-}
-
-/* Harita filtresi (sağlıklı / su bekliyor / etkinlik) */
+/* Harita filtresi */
 .legend {
   display: flex;
   gap: 10px;
@@ -745,57 +744,306 @@ html.gece .tabbar button.active {
 .item .body[onclick] {
   cursor: pointer;
 }
+
 /* Giriş ekranı */
-.giris-sekmeler { display: flex; gap: 6px; margin-bottom: 14px; background: var(--green-light); padding: 4px; border-radius: 12px; }
-.giris-sekmeler button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 9px; font-weight: 700; color: var(--muted); cursor: pointer; }
-.giris-sekmeler button.secili { background: var(--card); color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-.link-btn { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--green); font-weight: 600; cursor: pointer; font-size: 14px; }
-.hata { color: var(--red); font-size: 13px; min-height: 18px; margin: 2px 0 4px; }
-.ayrac { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 4px; }
-html.gece .giris-sekmeler button.secili, html.gece .link-btn { color: #86efac; }
+.giris-sekmeler {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  background: var(--green-light);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.giris-sekmeler button {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 9px;
+  border-radius: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.giris-sekmeler button.secili {
+  background: var(--card);
+  color: var(--green);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
+}
+
+.link-btn {
+  display: block;
+  margin: 10px auto 0;
+  background: none;
+  border: 0;
+  color: var(--green);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.hata {
+  color: var(--red);
+  font-size: 13px;
+  min-height: 18px;
+  margin: 2px 0 4px;
+}
+
+.ayrac {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 14px 0 4px;
+}
+
+html.gece .giris-sekmeler button.secili,
+html.gece .link-btn {
+  color: #86efac;
+}
+
 /* Giriş ekranı: tam sayfa (yeşil arka plan + soluk fidan deseni) */
 .sheet.tam-sayfa {
   background: url("icons/fidan-desen.svg"), linear-gradient(170deg, #14532d, #166534 55%, #15803d);
-  align-items: center; padding: 20px; z-index: 4000;
+  align-items: center;
+  padding: 20px;
+  z-index: 4000;
 }
+
 /* Ortadaki kart: beyaz (gece modunda koyu) kalsın */
 .sheet.tam-sayfa .sheet-body {
   background: var(--card);
-  border-radius: 22px; max-width: 420px; max-height: 92vh;
-  padding: 24px 20px; box-shadow: 0 12px 32px rgba(0,0,0,.3);
+  border-radius: 22px;
+  max-width: 420px;
+  max-height: 92vh;
+  padding: 24px 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .3);
 }
-.giris-baslik { text-align: center; margin-bottom: 16px; }
-.giris-agac { font-size: 52px; line-height: 1; }
-.giris-baslik h3 { margin: 6px 0 2px; font-size: 22px; }
-.giris-baslik p { margin: 0; }
+
+.giris-baslik {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.giris-agac {
+  font-size: 52px;
+  line-height: 1;
+}
+
+.giris-baslik h3 {
+  margin: 6px 0 2px;
+  font-size: 22px;
+}
+
+.giris-baslik p {
+  margin: 0;
+}
+
 /* Hesap kartı */
-#hesapKarti .btn.full { margin-top: 8px; }
-#hesapBilgi { margin-bottom: 4px; word-break: break-all; }
+#hesapKarti .btn.full {
+  margin-top: 8px;
+}
+
+#hesapBilgi {
+  margin-bottom: 4px;
+  word-break: break-all;
+}
+
 /* Onay penceresi: ekranın ortasında küçük kutu */
-.sheet.orta { align-items: center; padding: 20px; }
-.sheet.orta .sheet-body { border-radius: 20px; max-width: 360px; text-align: center; }
+.sheet.orta {
+  align-items: center;
+  padding: 20px;
+}
+
+.sheet.orta .sheet-body {
+  border-radius: 20px;
+  max-width: 360px;
+  text-align: center;
+}
+
 /* Yan yana iki buton */
-.ikili{display:flex;gap:8px;}
-.ikili .btn{flex:1;min-width:0;}
+.ikili {
+  display: flex;
+  gap: 8px;
+}
+
+.ikili .btn {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Tanıtım ekranları */
-.tanitim{position:fixed;inset:0;z-index:4500;background:url("icons/fidan-desen-yesil.svg"),#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;}
-.tanitim[hidden]{display:none;}
-.tanitim-gec,.tanitim-geri{position:absolute;top:28px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:15px;font-weight:600;padding:8px 16px;border-radius:20px;cursor:pointer;}
-.tanitim-gec{right:20px;}
-.tanitim-geri{left:20px;}
-.tanitim-ikon{width:110px;height:110px;border-radius:50%;background:#dcfce7;display:grid;place-items:center;font-size:56px;margin-bottom:22px;}
-html.gece .tanitim-gec,html.gece .tanitim-geri{background:#14532d;border-color:#166534;color:#bbf7d0;}
-html.gece .tanitim h2{color:#4ade80;}
-html.gece .tanitim-kutu{color:#9ca3af;}
-.tanitim h2{color:#16a34a;font-size:26px;margin:0 0 10px;}
-.tanitim p{color:#1f2937;font-size:16px;line-height:1.5;max-width:300px;min-height:72px;margin:0;}
-.tanitim-noktalar{display:flex;gap:6px;margin:22px 0;}
-.tanitim-noktalar span{width:8px;height:8px;border-radius:4px;background:#d1d5db;transition:width .25s;}
-.tanitim-noktalar span.aktif{width:22px;background:#16a34a;}
-.tanitim-ileri{background:#16a34a;color:#fff;border:none;border-radius:14px;padding:13px 34px;font-size:16px;font-weight:700;cursor:pointer;}
-.tanitim-kutu{margin-top:18px;color:#6b7280;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;}
+.tanitim {
+  position: fixed;
+  inset: 0;
+  z-index: 4500;
+  background: url("icons/fidan-desen-yesil.svg"), #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+}
+
+.tanitim[hidden] {
+  display: none;
+}
+
+.tanitim-gec,
+.tanitim-geri {
+  position: absolute;
+  top: 28px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.tanitim-gec {
+  right: 20px;
+}
+
+.tanitim-geri {
+  left: 20px;
+}
+
+.tanitim-ikon {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #dcfce7;
+  display: grid;
+  place-items: center;
+  font-size: 56px;
+  margin-bottom: 22px;
+}
+
+html.gece .tanitim-gec,
+html.gece .tanitim-geri {
+  background: #14532d;
+  border-color: #166534;
+  color: #bbf7d0;
+}
+
+html.gece .tanitim h2 {
+  color: #4ade80;
+}
+
+html.gece .tanitim-kutu {
+  color: #9ca3af;
+}
+
+.tanitim h2 {
+  color: #16a34a;
+  font-size: 26px;
+  margin: 0 0 10px;
+}
+
+.tanitim p {
+  color: #1f2937;
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 300px;
+  min-height: 72px;
+  margin: 0;
+}
+
+.tanitim-noktalar {
+  display: flex;
+  gap: 6px;
+  margin: 22px 0;
+}
+
+.tanitim-noktalar span {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #d1d5db;
+  transition: width .25s;
+}
+
+.tanitim-noktalar span.aktif {
+  width: 22px;
+  background: #16a34a;
+}
+
+.tanitim-ileri {
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 34px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tanitim-kutu {
+  margin-top: 18px;
+  color: #6b7280;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
 
 /* Gece modunda tanıtım */
-html.gece .tanitim{background:url("icons/fidan-desen-yesil.svg"),#0f1a14;}
-html.gece .tanitim p{color:#e5e7eb;}
-html.gece .tanitim-ikon{background:#14532d;}
+html.gece .tanitim {
+  background: url("icons/fidan-desen-yesil.svg"), #0f1a14;
+}
+
+html.gece .tanitim p {
+  color: #e5e7eb;
+}
+
+html.gece .tanitim-ikon {
+  background: #14532d;
+}
+
+/* Puan tablosu */
+.puan-detay {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.puan-detay summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--green-2);
+}
+
+.puan-detay .puanlar {
+  margin-top: 6px;
+}
+
+.puanlar div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.puanlar div:last-child {
+  border-bottom: none;
+}
+
+.puanlar b {
+  color: var(--green-2);
+}
+
+html.gece .puanlar b {
+  color: #4ade80;
+}
+
+html.gece .puan-detay summary {
+  color: #4ade80;
+}

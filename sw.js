@@ -10,7 +10,7 @@ const DOSYALAR = [
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "fidan-desen.svg",
+  "icons/fidan-desen.svg",
   "icons/fidan-desen-yesil.svg",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",

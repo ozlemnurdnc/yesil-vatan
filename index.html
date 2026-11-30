@@ -25,17 +25,17 @@
     <button id="splashGo" class="btn light">Birlikte yetiştirelim →</button>
   </div>
   <div id="tanitim" class="tanitim" hidden>
-  <button id="tGeri" class="tanitim-geri" type="button">← Geri</button>
-  <button id="tGec" class="tanitim-gec" type="button">Geç</button>
-  <div class="tanitim-ikon" id="tIkon">🌱</div>
-  <h2 id="tBaslik">Fidan dik</h2>
-  <p id="tYazi">Haritada yerini seç, fidanını ekle ve suladıkça büyüt.</p>
-  <div class="tanitim-noktalar">
-    <span class="aktif"></span><span></span><span></span>
+    <button id="tGeri" class="tanitim-geri" type="button">← Geri</button>
+    <button id="tGec" class="tanitim-gec" type="button">Geç</button>
+    <div class="tanitim-ikon" id="tIkon">🌱</div>
+    <h2 id="tBaslik">Fidan dik</h2>
+    <p id="tYazi">Haritada yerini seç, fidanını ekle ve suladıkça büyüt.</p>
+    <div class="tanitim-noktalar">
+      <span class="aktif"></span><span></span><span></span>
+    </div>
+    <button id="tIleri" class="tanitim-ileri" type="button">İleri →</button>
+    <label class="tanitim-kutu"><input type="checkbox" id="tGosterme"> Bir daha gösterme</label>
   </div>
-  <button id="tIleri" class="tanitim-ileri" type="button">İleri →</button>
-  <label class="tanitim-kutu"><input type="checkbox" id="tGosterme"> Bir daha gösterme</label>
-</div>
 
   <header class="topbar">
     <div class="brand">🌳 Yeşil Vatan</div>
@@ -149,6 +149,16 @@
       <div class="card">
         <h3>Seviyeler</h3>
         <div id="levels" class="levels"></div>
+        <details class="puan-detay">
+          <summary>⭐ Puan nasıl kazanılır?</summary>
+          <div class="puanlar">
+            <div><span>🌱 Fidan dik</span><b>+10</b></div>
+            <div><span>🪓 Ağaç için bildirim aç</span><b>+8</b></div>
+            <div><span>🤝 Etkinliğe katıl</span><b>+5</b></div>
+            <div><span>💧 Fidan sula</span><b>+2</b></div>
+            <div><span>✊ Bildirime destek ver</span><b>+1</b></div>
+          </div>
+        </details>
       </div>
 
       <div class="card story" id="stories">
@@ -187,14 +197,14 @@
         <p class="muted small">Kaynaklar: Atatürk Ansiklopedisi; Yalova Yürüyen Köşk Müzesi; Atatürk Araştırma Merkezi
           dergileri.</p>
       </div>
-      
-    <div class="card" id="hesapKarti">
-      <h3>👤 Hesap</h3>
-      <div class="muted" id="hesapBilgi"></div>
-      <button id="sifreBtn" class="btn ghost full">🔑 Şifremi değiştir</button>
-      <button id="cikisBtn" class="btn ghost full">🚪 Çıkış yap</button>
-      <button id="silBtn" class="btn red full">🗑️ Hesabımı sil</button>
-    </div>
+
+      <div class="card" id="hesapKarti">
+        <h3>👤 Hesap</h3>
+        <div class="muted" id="hesapBilgi"></div>
+        <button id="sifreBtn" class="btn ghost full">🔑 Şifremi değiştir</button>
+        <button id="cikisBtn" class="btn ghost full">🚪 Çıkış yap</button>
+        <button id="silBtn" class="btn red full">🗑️ Hesabımı sil</button>
+      </div>
 
     </section>
   </main>

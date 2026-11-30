@@ -103,7 +103,7 @@ $("#btnMe").addEventListener("click", function () {
         .addTo(harita).bindPopup("Buradasın").openPopup();
     },
     function () {
-      alert("Konum alınamadı. Tarayıcıya konum izni verdiğinden emin ol.");
+      bildir("📍 Konum alınamadı. Tarayıcıya konum izni verdiğinden emin ol.");
     }
   );
 });
@@ -297,7 +297,7 @@ document.querySelectorAll("[data-add]").forEach(function (buton) {
   });
 });
 
-// Yer seçmeyi başlat: haritayı aç, ✚ ve "Burayı seç" çubuğunu göster
+// Yer seçmeyi başlat: haritayı aç, hedef halkasını ve "Burayı seç" çubuğunu göster
 function yerSecmeyiBaslat(tur) {
   secimTuru = tur;
   openTab("map");
@@ -373,9 +373,6 @@ $("#pickOk").addEventListener("click", function () {
     etkinlikFormunuAc(merkez.lat, merkez.lng);
   } else if (tur === "report") {
     raporFormunuAc(merkez.lat, merkez.lng);
-  }
-  else {
-    bildir("Bu özellik yakında geliyor 🙂");
   }
 });
 
@@ -531,10 +528,11 @@ function anaSayfayiGuncelle() {
   // 1) Toplam fidan sayısı
   $("#statTrees").textContent = veri.fidanlar.length;
 
-  // 2) Gönüllü sayısı: fidan diken farklı kişilerin sayısı
-  //    (Set, aynı ismi iki kez saymayan bir liste)
+  // 2) Gönüllü sayısı: fidan diken, etkinliğe katılan ya da destek veren farklı kişiler
   const kisiler = new Set();
-  veri.fidanlar.forEach(function (fidan) { kisiler.add(fidan.kim); });
+  veri.fidanlar.forEach(function (f) { kisiler.add(f.uid); });
+  veri.etkinlikler.forEach(function (e) { e.katilanlar.forEach(function (u) { kisiler.add(u); }); });
+  veri.raporlar.forEach(function (r) { r.destekler.forEach(function (u) { kisiler.add(u); }); });
   $("#statPeople").textContent = kisiler.size;
 
   // 3) Su bekleyen fidan sayısı
@@ -571,8 +569,8 @@ $("[data-tab-link]").addEventListener("click", function () {
 // Sayfa açılınca sayıları bir kere hesapla
 anaSayfayiGuncelle();
 
-// HARİTA FİLTRESİ (sağlıklı / su bekliyor)
-let filtre = "hepsi";   // "hepsi", "saglikli" ya da "susuz"
+// HARİTA FİLTRESİ 
+let filtre = "hepsi";   // "hepsi", "saglikli", "susuz", "etkinlik" ya da "tehlike"
 
 document.querySelectorAll("[data-filtre]").forEach(function (yazi) {
   yazi.addEventListener("click", function () {
@@ -625,7 +623,6 @@ function tarihYaz(zaman) {
 
 // Bir etkinlik için liste satırı oluşturur
 function etkinlikSatiri(etkinlik, sira) {
-  const ad = localStorage.getItem("ad");
   const katiliyor = etkinlik.katilanlar.includes(benimUid());
 
   return '<div class="item">' +
@@ -649,7 +646,7 @@ function etkinlikleriGoster() {
   let yaklasanlar = [];
   let gecmisler = [];
   veri.etkinlikler.forEach(function (etkinlik, sira) {
-    if (etkinlik.tarih > Date.now() - GUN) {          // geçmiş etkinlikleri gösterme
+    if (etkinlik.tarih > Date.now() - GUN) {          // yaklaşan mı, geçmiş mi?
       yaklasanlar.push({ etkinlik: etkinlik, sira: sira });
     } else {
       gecmisler.push({ etkinlik: etkinlik, sira: sira });
@@ -730,7 +727,6 @@ function raporFormunuAc(lat, lon) {
 }
 // AĞAÇ KORUMA LİSTESİ
 function raporlariGoster() {
-  const ad = localStorage.getItem("ad");
   let acikHtml = "";      // tehlikedeki ağaçlar
   let korunanHtml = "";   // korunan ağaçlar
 
@@ -802,7 +798,9 @@ function raporlariCiz() {
       .bindPopup("<b>🪓 " + rapor.baslik + "</b><br>" +
         (rapor.aciklama || "") + "<br>" +
         rapor.destekler.length + " destek<br>" +
-        '<button class="btn small" onclick="destekle(' + sira + ')">✊ Destekle</button>');
+        (rapor.destekler.includes(benimUid())
+          ? '<b>Destekliyorsun ✓</b>'
+          : '<button class="btn small" onclick="destekle(' + sira + ')">✊ Destekle</button>'));
   });
 }
 
@@ -952,7 +950,6 @@ $("#temaBtn").addEventListener("click", function () {
 
 function etkinlikDetay(sira) {
   const e = veri.etkinlikler[sira];
-  const ad = localStorage.getItem("ad");
   const katiliyor = e.katilanlar.includes(benimUid());
   acikEtkinlikId = e.id;
 
