@@ -7,9 +7,11 @@
 
 Yeşil Vatan; mahalledeki insanları **fidan dikmek, diktikleri fidanları yaşatmak ve tehlikedeki ağaçları korumak** için bir araya getiren, telefona kurulabilen bir topluluk uygulamasıdır.
 
-İstiklal'26 — *Topluluk • Toplum • Toplanmak* teması için, **Proje Geliştiren** kategorisinde hazırlandı.
+İstiklal'26 — *Topluluk • Toplum • Toplanmak* teması için, **Ürün Geliştiren** kategorisinde hazırlandı.
 
 🔗 **Canlı demo:** https://ozlemnurdnc.github.io/yesil-vatan/
+
+📱 Uygulama telefon için tasarlandı; en iyi deneyim için telefondan açın ya da tarayıcıda telefon görünümünü kullanın.
 
 🎬 **Tanıtım videosu:** [Google Drive'da izle](https://drive.google.com/file/d/1FlmM3ioGPsSubspws-roJNIoj4TSHAtX/view?usp=sharing)
 
@@ -114,7 +116,8 @@ yesil-vatan/
 ├── sw.js             # Service worker (internetsiz çalışma)
 ├── manifest.json     # Telefona kurulabilir uygulama bilgileri
 ├── firestore.rules   # Firebase güvenlik kuralları
-└── icons/            # Uygulama simgeleri ve fidan deseni
+├── icons/            # Uygulama simgeleri ve fidan deseni
+└── screenshots/      # README'deki ekran görüntüleri
 ```
 
 ---
